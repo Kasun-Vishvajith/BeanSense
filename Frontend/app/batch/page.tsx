@@ -1,6 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import {
+  Image as ImageIcon,
+  FileSpreadsheet,
+  Folder,
+  Box,
+  FileText,
+  Edit3,
+  Link2,
+  Download,
+  AlertCircle,
+  CheckCircle2,
+  X,
+} from "lucide-react";
 import { downloadBatchCSV, downloadBatchCSVFromData, RAW_FEATURE_LABELS } from "@/lib/api";
 
 const REQUIRED_RAW_KEYS = Object.keys(RAW_FEATURE_LABELS);
@@ -23,9 +36,6 @@ export default function BatchProcessingPage() {
   const [error, setError] = useState<string>("");
   const [successMsg, setSuccessMsg] = useState<string>("");
 
-  // ---------------------------------------------------------------------------
-  // Image Batch Handlers
-  // ---------------------------------------------------------------------------
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setSelectedImageFiles(Array.from(e.target.files));
@@ -67,9 +77,6 @@ export default function BatchProcessingPage() {
     }
   };
 
-  // ---------------------------------------------------------------------------
-  // CSV Batch Handlers
-  // ---------------------------------------------------------------------------
   const handleCsvFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -78,7 +85,6 @@ export default function BatchProcessingPage() {
     setError("");
     setSuccessMsg("");
 
-    // Read CSV Header line
     const reader = new FileReader();
     reader.onload = (evt) => {
       const text = evt.target?.result as string;
@@ -86,12 +92,10 @@ export default function BatchProcessingPage() {
 
       const lines = text.split(/\r\n|\n/);
       if (lines.length > 0) {
-        // Parse CSV headers (handling quotes cleanly)
         const firstLine = lines[0];
         const headers = firstLine.split(",").map((h) => h.trim().replace(/^["']|["']$/g, ""));
         setCsvHeaders(headers);
 
-        // Auto-match headers to required raw features (case-insensitive fuzzy match)
         const initialMapping: Record<string, string> = {};
         let unmappedCount = 0;
 
@@ -112,7 +116,6 @@ export default function BatchProcessingPage() {
 
         setColumnMapping(initialMapping);
 
-        // If any required feature could not be auto-mapped, automatically open the Mapping Modal!
         if (unmappedCount > 0) {
           setShowMappingModal(true);
         }
@@ -155,130 +158,116 @@ export default function BatchProcessingPage() {
   };
 
   return (
-    <div className="page batch-page">
-      <div className="page-header">
-        <h1>Bulk Batch Processing &amp; CSV Report Export</h1>
-        <p>
-          Process bulk bean photos or existing CSV dataset files to auto-calculate features, 
-          16-KMeans cluster IDs, and predicted variety labels.
+    <div className="space-y-8">
+      {/* Page Header */}
+      <div className="space-y-3 border-b border-slate-200 pb-6">
+        <div className="section-badge">Bulk Dataset Processing</div>
+        <h1 className="font-display text-4xl sm:text-5xl font-normal text-slate-900 tracking-tight">
+          Bulk Batch &amp; CSV Export
+        </h1>
+        <p className="text-slate-600 text-sm sm:text-base max-w-2xl">
+          Process bulk bean photos or existing CSV dataset files to auto-calculate features, assign 16-KMeans cluster signals, and export enriched classification reports.
         </p>
       </div>
 
-      {/* Mode Tabs */}
-      <div style={{ maxWidth: "800px", margin: "0 auto 1.5rem auto", display: "flex", gap: "0.75rem" }}>
+      {/* Mode Selector Tabs */}
+      <div className="flex gap-3 max-w-2xl mx-auto">
         <button
           type="button"
-          className={`secondary-btn ${activeTab === "image" ? "active-tab" : ""}`}
           onClick={() => { setActiveTab("image"); setError(""); setSuccessMsg(""); }}
-          style={{
-            flex: 1,
-            padding: "0.85rem",
-            fontWeight: 700,
-            borderRadius: "12px",
-            background: activeTab === "image" ? "var(--accent-glow)" : "rgba(255,255,255,0.05)",
-            color: activeTab === "image" ? "#fff" : "var(--text-muted)",
-            border: "1px solid var(--accent-border)"
-          }}
+          className={`flex-1 py-3 px-4 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 ${
+            activeTab === "image"
+              ? "bg-[#0052FF] text-white shadow-sm shadow-blue-500/30"
+              : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+          }`}
         >
-          🖼️ Bulk Image Processing
+          <ImageIcon className="w-4 h-4" />
+          <span>Bulk Image Processing</span>
         </button>
 
         <button
           type="button"
-          className={`secondary-btn ${activeTab === "csv" ? "active-tab" : ""}`}
           onClick={() => { setActiveTab("csv"); setError(""); setSuccessMsg(""); }}
-          style={{
-            flex: 1,
-            padding: "0.85rem",
-            fontWeight: 700,
-            borderRadius: "12px",
-            background: activeTab === "csv" ? "var(--accent-glow)" : "rgba(255,255,255,0.05)",
-            color: activeTab === "csv" ? "#fff" : "var(--text-muted)",
-            border: "1px solid var(--accent-border)"
-          }}
+          className={`flex-1 py-3 px-4 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 ${
+            activeTab === "csv"
+              ? "bg-[#0052FF] text-white shadow-sm shadow-blue-500/30"
+              : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+          }`}
         >
-          📊 Upload Existing CSV Dataset
+          <FileSpreadsheet className="w-4 h-4" />
+          <span>Upload CSV Dataset</span>
         </button>
       </div>
 
-      <div className="glass-card" style={{ maxWidth: "800px", margin: "0 auto", padding: "2rem" }}>
+      {/* Main Processing Box */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm max-w-3xl mx-auto space-y-6">
         {/* Shared Toggle Option */}
-        <div 
-          style={{ 
-            background: "rgba(255,255,255,0.03)", 
-            padding: "1rem 1.25rem", 
-            borderRadius: "12px", 
-            border: "1px solid rgba(255,255,255,0.08)",
-            marginBottom: "1.5rem"
-          }}
-        >
-          <label style={{ display: "flex", alignItems: "center", gap: "0.75rem", cursor: "pointer", fontWeight: 600 }}>
+        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <label className="flex items-center gap-3 cursor-pointer font-medium text-sm text-slate-800">
             <input
               type="checkbox"
               checked={includeCluster}
               onChange={(e) => setIncludeCluster(e.target.checked)}
-              style={{ width: "18px", height: "18px", accentColor: "var(--accent-glow)", cursor: "pointer" }}
+              className="w-4 h-4 accent-[#0052FF] cursor-pointer"
             />
             <span>Include 16-Feature K-Means Cluster Column (`Cluster`) in CSV Output</span>
           </label>
-          <p style={{ margin: "0.4rem 0 0 2.2rem", fontSize: "0.83rem", color: "var(--text-muted)" }}>
+          <p className="text-xs text-slate-500 mt-1 pl-7">
             Appends the 16-feature K-Means cluster ID (Cluster 0, 1, or 2) alongside the `PredictedClass` column.
           </p>
         </div>
 
-        {/* ── TAB 1: BULK IMAGE UPLOAD ────────────────────────────────────── */}
+        {/* TAB 1: BULK IMAGE UPLOAD */}
         {activeTab === "image" && (
-          <div>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.5rem" }}>
-              📁 Upload Multiple Bean Images
-            </h3>
-            <p style={{ color: "var(--text-muted)", fontSize: "0.88rem", marginBottom: "1.25rem" }}>
-              Upload dry bean photos (JPG, PNG, WEBP). OpenCV will extract pixel contours, calculate all 16 morphological features, assign 16-KMeans cluster IDs, and export a CSV.
-            </p>
-
-            <div style={{ marginBottom: "1.5rem" }}>
-              <label
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: "2.5rem 1.5rem",
-                  borderRadius: "14px",
-                  border: "2px dashed var(--accent-border)",
-                  background: "rgba(255,255,255,0.02)",
-                  cursor: "pointer"
-                }}
-              >
-                <span style={{ fontSize: "2.5rem", marginBottom: "0.5rem" }}>📦</span>
-                <span style={{ fontWeight: 700, fontSize: "1.05rem" }}>
-                  {selectedImageFiles.length > 0 ? `${selectedImageFiles.length} Image Files Selected` : "Click or Drag Bulk Bean Photos"}
-                </span>
-                <span style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>
-                  Supports multiple image selection
-                </span>
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  onChange={handleImageFileChange}
-                  style={{ display: "none" }}
-                />
-              </label>
+          <div className="space-y-6">
+            <div>
+              <span className="section-badge mb-2">OpenCV Batch Extraction</span>
+              <h3 className="font-display text-xl font-normal text-slate-900 mt-1 flex items-center gap-2">
+                <Folder className="w-5 h-5 text-[#0052FF]" />
+                <span>Upload Multiple Bean Images</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Upload dry bean photos (JPG, PNG, WEBP). OpenCV will extract pixel contours, calculate 16 shape features, assign cluster IDs, and export a CSV report.
+              </p>
             </div>
 
+            <label className="flex flex-col items-center justify-center p-8 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 hover:border-[#0052FF]/50 cursor-pointer transition-all">
+              <Box className="w-8 h-8 text-[#0052FF] mb-2" />
+              <span className="font-semibold text-sm text-slate-800">
+                {selectedImageFiles.length > 0
+                  ? `${selectedImageFiles.length} Image Files Selected`
+                  : "Click or Drag Bulk Bean Photos"}
+              </span>
+              <span className="text-xs text-slate-400 mt-1 font-mono">
+                Supports multiple image selection
+              </span>
+              <input
+                type="file"
+                multiple
+                accept="image/*"
+                onChange={handleImageFileChange}
+                className="hidden"
+              />
+            </label>
+
             {selectedImageFiles.length > 0 && (
-              <div style={{ marginBottom: "1.5rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem" }}>
-                  <span style={{ fontSize: "0.88rem", fontWeight: 600 }}>Selected Files ({selectedImageFiles.length}):</span>
-                  <button type="button" onClick={() => setSelectedImageFiles([])} style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "0.82rem" }}>Clear</button>
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-2">
+                  <span>Selected Files ({selectedImageFiles.length}):</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedImageFiles([])}
+                    className="text-rose-600 hover:underline"
+                  >
+                    Clear All
+                  </button>
                 </div>
-                <div style={{ maxHeight: "120px", overflowY: "auto", background: "rgba(0,0,0,0.2)", borderRadius: "8px", padding: "0.6rem 1rem", fontSize: "0.82rem", color: "var(--text-muted)" }}>
-                  <ul style={{ paddingLeft: "1.25rem", margin: 0 }}>
-                    {selectedImageFiles.map((f, i) => (
-                      <li key={i}>{f.name} ({(f.size / 1024).toFixed(1)} KB)</li>
-                    ))}
-                  </ul>
+                <div className="max-h-28 overflow-y-auto font-mono text-xs text-slate-600 space-y-1">
+                  {selectedImageFiles.map((f, i) => (
+                    <div key={i} className="truncate">
+                      • {f.name} ({(f.size / 1024).toFixed(1)} KB)
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -287,105 +276,80 @@ export default function BatchProcessingPage() {
               type="button"
               onClick={handleDownloadImageBatchCSV}
               disabled={loading || selectedImageFiles.length === 0}
-              className="submit-btn"
-              style={{ width: "100%" }}
+              className="w-full h-12 rounded-xl bg-gradient-to-r from-[#0052FF] to-[#4D7CFF] text-white font-medium text-sm shadow-sm hover:shadow-accent hover:-translate-y-0.5 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <>
-                  <span className="spinner" />
+                  <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
                   <span>Processing Images &amp; Generating CSV...</span>
                 </>
               ) : (
-                <span>📥 Extract Features &amp; Download CSV Report</span>
+                <>
+                  <Download className="w-4 h-4" />
+                  <span>Extract Features &amp; Download CSV Report</span>
+                </>
               )}
             </button>
           </div>
         )}
 
-        {/* ── TAB 2: BULK CSV DATA UPLOAD ─────────────────────────────────── */}
+        {/* TAB 2: BULK CSV DATA UPLOAD */}
         {activeTab === "csv" && (
-          <div>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.5rem" }}>
-              📊 Upload Dataset CSV File
-            </h3>
-            <p style={{ color: "var(--text-muted)", fontSize: "0.88rem", marginBottom: "1.25rem" }}>
-              Upload an existing CSV file of bean measurements. The model will add a `PredictedClass` column (and `Cluster` column if enabled) for every row!
-            </p>
-
-            <div style={{ marginBottom: "1.5rem" }}>
-              <label
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: "2.5rem 1.5rem",
-                  borderRadius: "14px",
-                  border: "2px dashed var(--accent-border)",
-                  background: "rgba(255,255,255,0.02)",
-                  cursor: "pointer"
-                }}
-              >
-                <span style={{ fontSize: "2.5rem", marginBottom: "0.5rem" }}>📄</span>
-                <span style={{ fontWeight: 700, fontSize: "1.05rem" }}>
-                  {selectedCsvFile ? selectedCsvFile.name : "Click or Drag CSV File Here"}
-                </span>
-                <span style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>
-                  Supports .csv files
-                </span>
-                <input
-                  type="file"
-                  accept=".csv"
-                  onChange={handleCsvFileChange}
-                  style={{ display: "none" }}
-                />
-              </label>
+          <div className="space-y-6">
+            <div>
+              <span className="section-badge mb-2">Dataset Enrichment</span>
+              <h3 className="font-display text-xl font-normal text-slate-900 mt-1 flex items-center gap-2">
+                <FileSpreadsheet className="w-5 h-5 text-[#0052FF]" />
+                <span>Upload Dataset CSV File</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Upload an existing CSV file of bean measurements. The model will add a `PredictedClass` column (and `Cluster` column if enabled) for every row.
+              </p>
             </div>
 
-            {/* CSV Mapping Summary Callout */}
+            <label className="flex flex-col items-center justify-center p-8 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 hover:border-[#0052FF]/50 cursor-pointer transition-all">
+              <FileText className="w-8 h-8 text-[#0052FF] mb-2" />
+              <span className="font-semibold text-sm text-slate-800">
+                {selectedCsvFile ? selectedCsvFile.name : "Click or Drag CSV File Here"}
+              </span>
+              <span className="text-xs text-slate-400 mt-1 font-mono">
+                Supports .csv files
+              </span>
+              <input
+                type="file"
+                accept=".csv"
+                onChange={handleCsvFileChange}
+                className="hidden"
+              />
+            </label>
+
             {selectedCsvFile && (
-              <div 
-                style={{ 
-                  background: "rgba(255,255,255,0.04)", 
-                  borderRadius: "12px", 
-                  padding: "1rem 1.25rem", 
-                  marginBottom: "1.5rem",
-                  border: "1px solid rgba(255,255,255,0.08)"
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                  <strong style={{ fontSize: "0.92rem" }}>CSV Column Mapping Status:</strong>
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-800">
+                    CSV Column Mapping Status:
+                  </span>
                   <button
                     type="button"
                     onClick={() => setShowMappingModal(true)}
-                    style={{
-                      background: "rgba(168,85,247,0.2)",
-                      color: "#c084fc",
-                      border: "none",
-                      padding: "0.35rem 0.75rem",
-                      borderRadius: "6px",
-                      fontSize: "0.8rem",
-                      fontWeight: 600,
-                      cursor: "pointer"
-                    }}
+                    className="text-xs font-mono font-medium text-[#0052FF] bg-blue-50 px-2.5 py-1 rounded-md hover:bg-blue-100 transition-colors flex items-center gap-1"
                   >
-                    ✏️ Edit Column Mapping
+                    <Edit3 className="w-3 h-3 text-[#0052FF]" />
+                    <span>Edit Mapping</span>
                   </button>
                 </div>
 
-                <div style={{ fontSize: "0.82rem", color: "var(--text-muted)", display: "flex", flexWrap: "wrap", gap: "0.5rem", marginTop: "0.5rem" }}>
+                <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
                   {REQUIRED_RAW_KEYS.map((k) => {
                     const mappedCol = columnMapping[k];
                     return (
                       <span
                         key={k}
-                        style={{
-                          background: mappedCol ? "rgba(34,197,94,0.15)" : "rgba(239,68,68,0.15)",
-                          color: mappedCol ? "#4ade80" : "#f87171",
-                          padding: "0.25rem 0.5rem",
-                          borderRadius: "4px",
-                          border: mappedCol ? "1px solid rgba(34,197,94,0.3)" : "1px solid rgba(239,68,68,0.3)"
-                        }}
+                        className={`px-2 py-0.5 rounded border ${
+                          mappedCol
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-rose-50 text-rose-700 border-rose-200"
+                        }`}
                       >
                         {k} &rarr; <strong>{mappedCol || "Unmapped"}</strong>
                       </span>
@@ -399,118 +363,80 @@ export default function BatchProcessingPage() {
               type="button"
               onClick={handleDownloadCsvBatch}
               disabled={loading || !selectedCsvFile}
-              className="submit-btn"
-              style={{ width: "100%" }}
+              className="w-full h-12 rounded-xl bg-gradient-to-r from-[#0052FF] to-[#4D7CFF] text-white font-medium text-sm shadow-sm hover:shadow-accent hover:-translate-y-0.5 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <>
-                  <span className="spinner" />
+                  <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
                   <span>Classifying Dataset &amp; Generating CSV...</span>
                 </>
               ) : (
-                <span>📥 Classify CSV &amp; Download Output</span>
+                <>
+                  <Download className="w-4 h-4" />
+                  <span>Classify CSV &amp; Download Output</span>
+                </>
               )}
             </button>
           </div>
         )}
 
-        {/* Error / Success Callouts */}
+        {/* Error Callout */}
         {error && (
-          <div className="error-callout" style={{ marginTop: "1.5rem" }}>
-            <span>❌</span>
+          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
             <div>{error}</div>
           </div>
         )}
 
+        {/* Success Callout */}
         {successMsg && (
-          <div 
-            style={{ 
-              background: "rgba(34,197,94,0.15)", 
-              border: "1px solid rgba(34,197,94,0.3)", 
-              color: "#4ade80", 
-              padding: "0.9rem 1.25rem", 
-              borderRadius: "10px", 
-              marginTop: "1.5rem",
-              fontSize: "0.9rem"
-            }}
-          >
-            ✅ {successMsg}
+          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <div>{successMsg}</div>
           </div>
         )}
       </div>
 
-      {/* ── INTERACTIVE COLUMN MAPPING MODAL DIALOG ────────────────────────── */}
+      {/* Interactive Column Mapping Modal */}
       {showMappingModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0, 0, 0, 0.75)",
-            backdropFilter: "blur(6px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            padding: "1rem"
-          }}
-        >
-          <div
-            className="glass-card"
-            style={{
-              width: "100%",
-              maxWidth: "560px",
-              padding: "2rem",
-              background: "#12131a",
-              border: "1px solid var(--accent-border)",
-              boxShadow: "0 20px 40px rgba(0,0,0,0.5)"
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 700 }}>
-                🔗 Map CSV Columns to Model Inputs
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xl space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <h3 className="font-display text-xl font-normal text-slate-900 flex items-center gap-2">
+                <Link2 className="w-5 h-5 text-[#0052FF]" />
+                <span>Map CSV Columns to Model Inputs</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setShowMappingModal(false)}
-                style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "1.2rem", cursor: "pointer" }}
+                className="text-slate-400 hover:text-slate-600 text-lg"
               >
-                ✕
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginBottom: "1.25rem" }}>
-              Your CSV headers did not automatically match all required input feature names. 
-              Please select which column in your CSV corresponds to each required feature:
+            <p className="text-xs text-slate-500">
+              Select which column in your CSV corresponds to each required morphological feature input:
             </p>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem", marginBottom: "1.5rem" }}>
+            <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
               {REQUIRED_RAW_KEYS.map((key) => {
                 const info = RAW_FEATURE_LABELS[key];
                 return (
-                  <div key={key} style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-                    <label style={{ fontSize: "0.85rem", fontWeight: 600 }}>
+                  <div key={key} className="space-y-1">
+                    <label className="text-xs font-semibold text-slate-700 block">
                       {info.label} ({info.unit}):
                     </label>
                     <select
                       value={columnMapping[key] || ""}
-                      onChange={(e) => setColumnMapping((prev) => ({ ...prev, [key]: e.target.value }))}
-                      style={{
-                        padding: "0.6rem 0.8rem",
-                        borderRadius: "8px",
-                        background: "rgba(255,255,255,0.06)",
-                        color: "var(--text-main)",
-                        border: "1px solid rgba(255,255,255,0.15)",
-                        outline: "none"
-                      }}
+                      onChange={(e) =>
+                        setColumnMapping((prev) => ({ ...prev, [key]: e.target.value }))
+                      }
+                      className="w-full h-10 px-3 rounded-lg border border-slate-200 bg-slate-50 font-mono text-xs text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#0052FF] outline-none"
                     >
-                      <option value="" style={{ background: "#1a1b26", color: "#888" }}>
-                        -- Select Column from CSV --
-                      </option>
+                      <option value="">-- Select CSV Column --</option>
                       {csvHeaders.map((header) => (
-                        <option key={header} value={header} style={{ background: "#1a1b26", color: "#fff" }}>
+                        <option key={header} value={header}>
                           {header}
                         </option>
                       ))}
@@ -520,12 +446,11 @@ export default function BatchProcessingPage() {
               })}
             </div>
 
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem" }}>
+            <div className="flex justify-end pt-4 border-t border-slate-100">
               <button
                 type="button"
-                className="submit-btn"
                 onClick={() => setShowMappingModal(false)}
-                style={{ padding: "0.65rem 1.5rem", fontSize: "0.9rem" }}
+                className="h-10 px-6 rounded-xl bg-gradient-to-r from-[#0052FF] to-[#4D7CFF] text-white font-medium text-xs shadow-sm hover:shadow-accent transition-all"
               >
                 Confirm Mapping &amp; Close
               </button>

@@ -1,3 +1,14 @@
+import {
+  Brain,
+  Zap,
+  TrendingUp,
+  Settings,
+  Lightbulb,
+  CheckCircle2,
+  Trophy,
+} from "lucide-react";
+import StatCard from "@/components/StatCard";
+
 export const metadata = {
   title: "About the Model — BeanSense",
   description:
@@ -38,7 +49,7 @@ const PIPELINE_STEPS = [
   {
     step: 7,
     title: "Deployment Retraining",
-    desc: "Retrained clustering and MLP on the 7 selected features only (Notebook 10), reducing user input requirements from 16 to 7.",
+    desc: "Retrained clustering and MLP on the 7 selected features only, reducing user input requirements from 16 to 7.",
   },
 ];
 
@@ -55,188 +66,210 @@ const ALGORITHMS = [
 
 export default function AboutModelPage() {
   return (
-    <div className="page about-model-page">
-      <div className="page-header">
-        <h1>Model Architecture & Methodology</h1>
-        <p>
-          Inside the cluster-aware MLP neural network: feature selection, Optuna tuning, and performance metrics
+    <div className="space-y-12">
+      {/* Header */}
+      <div className="space-y-3 border-b border-slate-200 pb-6">
+        <div className="section-badge">Model Architecture</div>
+        <h1 className="font-display text-4xl sm:text-5xl font-normal text-slate-900 tracking-tight">
+          Model Architecture &amp; Methodology
+        </h1>
+        <p className="text-slate-600 text-sm sm:text-base max-w-2xl">
+          Inside the cluster-aware MLP neural network: feature selection, Optuna hyperparameter tuning, and performance evaluation benchmarks.
         </p>
       </div>
 
-      {/* Pipeline Steps Timeline */}
-      <section style={{ marginBottom: "3rem" }}>
-        <div className="section-header" style={{ marginTop: 0 }}>
-          <h2>7-Step ML Pipeline</h2>
-          <p>From raw data extractions to production deployment</p>
+      {/* 7-Step ML Pipeline */}
+      <div className="space-y-6">
+        <div>
+          <span className="section-badge mb-1">Development Lifecycle</span>
+          <h2 className="font-display text-3xl font-normal text-slate-900 mt-1">
+            7-Step Machine Learning Pipeline
+          </h2>
         </div>
 
-        <div className="pipeline-timeline">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {PIPELINE_STEPS.map((s) => (
-            <div key={s.step} className="glass-card pipeline-step">
-              <div className="step-num-node">{s.step}</div>
-              <div className="step-content">
-                <h3>{s.title}</h3>
-                <p>{s.desc}</p>
+            <div
+              key={s.step}
+              className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm card-hover-lift space-y-3"
+            >
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0052FF] to-[#4D7CFF] text-white font-mono text-sm font-bold flex items-center justify-center shadow-sm">
+                0{s.step}
               </div>
+              <h3 className="font-sans text-base font-semibold text-slate-900">
+                {s.title}
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                {s.desc}
+              </p>
             </div>
           ))}
         </div>
-      </section>
+      </div>
 
       {/* Model Performance Table */}
-      <section style={{ marginBottom: "3rem" }}>
-        <div className="section-header">
-          <h2>Model Performance Comparison</h2>
-          <p>Evaluating trade-offs between 16-feature and deployed 7-feature models</p>
+      <div className="space-y-6">
+        <div>
+          <span className="section-badge mb-1">Evaluation Metrics</span>
+          <h2 className="font-display text-3xl font-normal text-slate-900 mt-1">
+            Model Performance Benchmarks
+          </h2>
+          <p className="text-xs text-slate-500 mt-1">
+            Evaluating trade-offs between full 16-feature baseline and deployed 7-feature model.
+          </p>
         </div>
 
-        <div className="glass-card table-card">
-          <div className="table-responsive">
-            <table className="data-table">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm overflow-hidden space-y-4">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs font-mono border-collapse">
               <thead>
-                <tr>
-                  <th>Model Version</th>
-                  <th>Test Accuracy</th>
-                  <th>Test F1-Macro</th>
-                  <th>Inputs Required</th>
+                <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-500 uppercase tracking-wider">
+                  <th className="py-3 px-4 font-semibold">Model Version</th>
+                  <th className="py-3 px-4 font-semibold">Test Accuracy</th>
+                  <th className="py-3 px-4 font-semibold">Test F1-Macro</th>
+                  <th className="py-3 px-4 font-semibold">Inputs Required</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td>Original (16-feature clustering)</td>
-                  <td>92.58%</td>
-                  <td>0.9368</td>
-                  <td>16 Features</td>
+              <tbody className="divide-y divide-slate-100">
+                <tr className="hover:bg-slate-50/80 transition-colors">
+                  <td className="py-3 px-4 text-slate-700">
+                    Original (16-feature clustering)
+                  </td>
+                  <td className="py-3 px-4 text-slate-900">92.58%</td>
+                  <td className="py-3 px-4 text-slate-900">0.9368</td>
+                  <td className="py-3 px-4 text-slate-600">16 Features</td>
                 </tr>
-                <tr className="highlighted">
-                  <td>
-                    <strong>Deployed Model (7-feature clustering) ✅</strong>
+                <tr className="bg-blue-50/40 font-bold hover:bg-blue-50/60 transition-colors">
+                  <td className="py-3 px-4 text-[#0052FF] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-[#0052FF]" />
+                    <span>Deployed Model (7-feature clustering)</span>
                   </td>
-                  <td>
-                    <strong>92.32%</strong>
-                  </td>
-                  <td>
-                    <strong>0.9334</strong>
-                  </td>
-                  <td>
-                    <strong>7 Features</strong>
-                  </td>
+                  <td className="py-3 px-4 text-[#0052FF]">92.32%</td>
+                  <td className="py-3 px-4 text-[#0052FF]">0.9334</td>
+                  <td className="py-3 px-4 text-[#0052FF]">7 Features</td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <p className="text-xs text-slate-500 font-sans border-t border-slate-100 pt-3">
+            * The deployed 7-feature model sacrifices only ~0.26% accuracy compared to the 16-feature baseline while reducing required user input fields by over 56%.
+          </p>
         </div>
-        <p style={{ color: "var(--text-muted)", fontSize: "0.88rem", marginTop: "0.75rem" }}>
-          * The deployed 7-feature model sacrifices only ~0.26% accuracy compared to the 16-feature baseline while cutting required user input fields by over 56%.
-        </p>
-      </section>
+      </div>
 
-      {/* Hyperparameters Grid */}
-      <section style={{ marginBottom: "3rem" }}>
-        <div className="section-header">
-          <h2>Optuna Tuned Hyperparameters</h2>
-          <p>Optimal configuration derived via Bayesian search</p>
-        </div>
-
-        <div className="stats-grid">
-          <div className="glass-card stat-card">
-            <div className="stat-label">Hidden Layer Architecture</div>
-            <div className="stat-value" style={{ fontSize: "1.6rem" }}>
-              (125,)
-            </div>
-            <div className="stat-description">Single hidden layer with 125 neurons</div>
-          </div>
-
-          <div className="glass-card stat-card">
-            <div className="stat-label">Alpha (L2 Regularization)</div>
-            <div className="stat-value" style={{ fontSize: "1.6rem" }}>
-              0.00246
-            </div>
-            <div className="stat-description">Prevents overfitting on shape features</div>
-          </div>
-
-          <div className="glass-card stat-card">
-            <div className="stat-label">Initial Learning Rate</div>
-            <div className="stat-value" style={{ fontSize: "1.6rem" }}>
-              0.00077
-            </div>
-            <div className="stat-description">Adam optimizer initial step size</div>
-          </div>
-
-          <div className="glass-card stat-card">
-            <div className="stat-label">Optimization Solver</div>
-            <div className="stat-value" style={{ fontSize: "1.6rem" }}>
-              Adam
-            </div>
-            <div className="stat-description">Stochastic gradient-based optimizer</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Cluster Feature Explanation Callout */}
-      <section style={{ marginBottom: "3rem" }}>
-        <div className="section-header">
-          <h2>Understanding the Cluster Feature</h2>
-          <p>Internal unsupervised grouping mechanism</p>
+      {/* Optuna Tuned Hyperparameters Grid */}
+      <div className="space-y-6">
+        <div>
+          <span className="section-badge mb-1">Hyperparameter Tuning</span>
+          <h2 className="font-display text-3xl font-normal text-slate-900 mt-1">
+            Optuna Tuned Hyperparameters
+          </h2>
         </div>
 
-        <div className="glass-card cluster-card" style={{ padding: "1.75rem" }}>
-          <span className="cluster-icon" style={{ fontSize: "2rem" }}>💡</span>
-          <div className="cluster-text">
-            <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "0.5rem", color: "var(--text-main)" }}>
-              Transparent Feature Augmentation
-            </h3>
-            <p style={{ color: "var(--text-muted)", fontSize: "0.92rem", marginBottom: "0.5rem" }}>
-              The cluster value (0, 1, or 2) is <strong>never requested from the user</strong>. On every prediction request:
-            </p>
-            <ol style={{ paddingLeft: "1.25rem", color: "var(--text-muted)", fontSize: "0.9rem", marginBottom: "0.75rem" }}>
-              <li>The 5 primary raw and 11 derived morphological features (all 16 features) are reconstructed mathematically from the input features.</li>
-              <li>The full 16-feature vector is standardized and projected via PCA into the 16-feature K-Means (K=3) clustering pipeline to obtain clean, distinct cluster labels.</li>
-              <li>The derived cluster ID is one-hot encoded and concatenated to the 7 VIF-selected features before passing to the MLP classifier.</li>
-            </ol>
-            <div style={{ marginTop: "0.75rem", paddingTop: "0.75rem", borderTop: "1px solid rgba(255,255,255,0.08)", fontSize: "0.88rem", color: "var(--text-muted)" }}>
-              <strong>Full 16-Feature K-Means Clusters:</strong>
-              <ul style={{ paddingLeft: "1.25rem", marginTop: "0.25rem" }}>
-                <li><strong>Cluster 2:</strong> Bombay <em>(100% Extra Large &amp; Plump family)</em></li>
-                <li><strong>Cluster 0:</strong> Barbunya, Cali, Horoz <em>(Large &amp; Elongated shape family)</em></li>
-                <li><strong>Cluster 1:</strong> Dermason, Seker, Sira <em>(Small &amp; Round shape family)</em></li>
-              </ul>
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <StatCard
+            icon={<Brain className="w-5 h-5 text-white" />}
+            label="Hidden Architecture"
+            value="(125,)"
+            description="Single hidden layer with 125 neurons"
+          />
+          <StatCard
+            icon={<Zap className="w-5 h-5 text-white" />}
+            label="L2 Regularization"
+            value="0.00246"
+            description="Alpha penalty to prevent overfitting"
+          />
+          <StatCard
+            icon={<TrendingUp className="w-5 h-5 text-white" />}
+            label="Learning Rate"
+            value="0.00077"
+            description="Adam optimizer initial step size"
+          />
+          <StatCard
+            icon={<Settings className="w-5 h-5 text-white" />}
+            label="Optimization Solver"
+            value="Adam"
+            description="Stochastic gradient-based optimizer"
+          />
+        </div>
+      </div>
+
+      {/* Cluster Feature Explanation Box */}
+      <div className="bg-[#0F172A] text-white rounded-3xl p-8 sm:p-10 shadow-xl relative overflow-hidden space-y-4">
+        <div className="absolute inset-0 bg-dot-pattern opacity-[0.04] pointer-events-none" />
+
+        <div className="relative z-10 space-y-4">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-[#4D7CFF] font-mono text-xs uppercase tracking-widest">
+            <Lightbulb className="w-3.5 h-3.5 text-[#4D7CFF]" />
+            <span>Feature Augmentation</span>
+          </span>
+          
+          <h3 className="font-display text-2xl font-normal text-white">
+            Unsupervised K-Means Cluster Derivation
+          </h3>
+
+          <p className="text-slate-300 text-sm leading-relaxed max-w-2xl">
+            The cluster value (Cluster 0, 1, or 2) is <strong>never manually entered by the user</strong>. On every single prediction request:
+          </p>
+
+          <ol className="list-decimal pl-5 text-slate-300 text-xs sm:text-sm space-y-1.5 font-sans">
+            <li>The 5 primary raw and 11 derived morphological features are mathematically derived.</li>
+            <li>The full feature vector is standardized and projected via PCA into the K-Means (K=3) clustering pipeline.</li>
+            <li>The derived cluster ID is one-hot encoded and concatenated to the 7 VIF-selected features before entering the MLP classifier.</li>
+          </ol>
+
+          <div className="border-t border-slate-800 pt-4 mt-4 text-xs text-slate-400 space-y-1">
+            <strong className="text-slate-200">K-Means Shape Family Clusters:</strong>
+            <ul className="list-disc pl-5 space-y-0.5">
+              <li><strong>Cluster 2:</strong> Bombay <em>(100% Extra Large &amp; Plump family)</em></li>
+              <li><strong>Cluster 0:</strong> Barbunya, Cali, Horoz <em>(Large &amp; Elongated shape family)</em></li>
+              <li><strong>Cluster 1:</strong> Dermason, Seker, Sira <em>(Small &amp; Round shape family)</em></li>
+            </ul>
           </div>
         </div>
-      </section>
+      </div>
 
       {/* Algorithms Benchmark Table */}
-      <section>
-        <div className="section-header">
-          <h2>Evaluated ML Algorithms</h2>
-          <p>Model benchmarks performed during Notebook 6 exploration</p>
+      <div className="space-y-6">
+        <div>
+          <span className="section-badge mb-1">Algorithm Selection</span>
+          <h2 className="font-display text-3xl font-normal text-slate-900 mt-1">
+            Evaluated Machine Learning Algorithms
+          </h2>
         </div>
 
-        <div className="glass-card table-card">
-          <div className="table-responsive">
-            <table className="data-table">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs font-mono border-collapse">
               <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Algorithm</th>
-                  <th>Model Class</th>
-                  <th>Selection Result</th>
+                <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-500 uppercase tracking-wider">
+                  <th className="py-3 px-4 font-semibold">#</th>
+                  <th className="py-3 px-4 font-semibold">Algorithm</th>
+                  <th className="py-3 px-4 font-semibold">Model Class</th>
+                  <th className="py-3 px-4 font-semibold">Selection Result</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100">
                 {ALGORITHMS.map((algo, index) => (
-                  <tr key={algo.name} className={algo.winner ? "highlighted" : ""}>
-                    <td>{index + 1}</td>
-                    <td>
-                      <strong>{algo.name}</strong>
-                    </td>
-                    <td style={{ color: "var(--text-muted)" }}>{algo.type}</td>
-                    <td>
+                  <tr
+                    key={algo.name}
+                    className={`hover:bg-slate-50/80 transition-colors ${
+                      algo.winner ? "bg-blue-50/40 font-bold" : ""
+                    }`}
+                  >
+                    <td className="py-3 px-4 text-slate-400">{index + 1}</td>
+                    <td className="py-3 px-4 text-slate-900">{algo.name}</td>
+                    <td className="py-3 px-4 text-slate-500 font-sans">{algo.type}</td>
+                    <td className="py-3 px-4">
                       {algo.winner ? (
-                        <span className="status-badge used">🏆 Selected Winner</span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#0052FF] text-white">
+                          <Trophy className="w-3 h-3 text-white" />
+                          <span>Selected Winner</span>
+                        </span>
                       ) : (
-                        <span className="tech-badge">Evaluated</span>
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+                          Evaluated
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -245,7 +278,7 @@ export default function AboutModelPage() {
             </table>
           </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
