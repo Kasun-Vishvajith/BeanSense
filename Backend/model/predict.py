@@ -47,51 +47,119 @@ class BeanClassifier:
         self.needs_scaling = self.bundle["needs_scaling"]
         self.class_names = list(self.bundle["class_names"])
 
-    def _derive_cluster(self, x_raw_df: pd.DataFrame) -> np.ndarray:
-        x_scaled = self.cluster_scaler.transform(x_raw_df[self.raw_feature_order])
-        x_pca = self.cluster_pca.transform(x_scaled)
-        return self.cluster_kmeans.predict(x_pca)
-
-    def _build_model_input(self, x_raw_df: pd.DataFrame, cluster_labels: np.ndarray) -> pd.DataFrame:
-        model_df = pd.DataFrame(index=x_raw_df.index)
-        for col in self.model_feature_order:
-            if col.startswith("cluster_"):
-                cluster_id = int(col.split("_")[-1])
-                model_df[col] = (cluster_labels == cluster_id).astype(int)
+    def _compute_16_features_from_dict(self, rf: dict) -> dict:
+        """Computes all 16 features from either 6 raw inputs or 7 derived inputs."""
+        # Case A: 6 raw inputs provided (Area, Perimeter, MajorAxisLength, MinorAxisLength, ConvexArea, BoundingBoxArea / Extent)
+        if "Area" in rf and "Perimeter" in rf and "MajorAxisLength" in rf and "MinorAxisLength" in rf and "ConvexArea" in rf:
+            area = float(rf["Area"])
+            perim = float(rf["Perimeter"])
+            major = float(rf["MajorAxisLength"])
+            minor = float(rf["MinorAxisLength"])
+            convex = float(rf["ConvexArea"])
+            
+            if "Extent" in rf:
+                ext = float(rf["Extent"])
+            elif "BoundingBoxArea" in rf and float(rf["BoundingBoxArea"]) > 0:
+                ext = area / float(rf["BoundingBoxArea"])
             else:
-                model_df[col] = x_raw_df[col].values
-        return model_df[self.model_feature_order]
+                ext = 0.70
+                
+            aspect = major / max(minor, 1e-6)
+            ecc = np.sqrt(max(1.0 - (minor / max(major, 1e-6))**2, 0.0))
+            equiv = np.sqrt(max(4.0 * area / np.pi, 0.0))
+            solidity = area / max(convex, 1e-6)
+            rnd = (4.0 * np.pi * area) / max(perim**2, 1e-6)
+            compact = equiv / max(major, 1e-6)
+            sf1 = major / max(area, 1e-6)
+            sf2 = minor / max(area, 1e-6)
+            sf3 = compact**2
+            sf4 = (4.0 * area) / max(np.pi * major * minor, 1e-6)
+            
+            return {
+                "Area": area, "Perimeter": perim, "MajorAxisLength": major, "MinorAxisLength": minor,
+                "AspectRation": aspect, "Eccentricity": ecc, "ConvexArea": convex, "EquivDiameter": equiv,
+                "Extent": ext, "Solidity": solidity, "roundness": rnd, "Compactness": compact,
+                "ShapeFactor1": sf1, "ShapeFactor2": sf2, "ShapeFactor3": sf3, "ShapeFactor4": sf4
+            }
+
+        # Case B: 7 derived inputs provided
+        if "Eccentricity" in rf and "ConvexArea" in rf and "Solidity" in rf and "roundness" in rf and "ShapeFactor1" in rf and "ShapeFactor4" in rf:
+            ecc = float(rf["Eccentricity"])
+            c_area = float(rf["ConvexArea"])
+            ext = float(rf.get("Extent", 0.70))
+            sol = float(rf["Solidity"])
+            rnd = float(rf["roundness"])
+            sf1 = float(rf["ShapeFactor1"])
+            sf4 = float(rf["ShapeFactor4"])
+
+            area = sol * c_area
+            perim = np.sqrt(max((4 * np.pi * area) / max(rnd, 1e-6), 0.0))
+            major = sf1 * area
+            minor = major * np.sqrt(max(1.0 - min(ecc, 0.9999)**2, 0.0))
+            aspect = major / max(minor, 1e-6)
+            equiv = np.sqrt(max(4 * area / np.pi, 0.0))
+            compact = equiv / max(major, 1e-6)
+            sf2 = minor / max(area, 1e-6)
+            sf3 = compact**2
+
+            return {
+                "Area": area, "Perimeter": perim, "MajorAxisLength": major, "MinorAxisLength": minor,
+                "AspectRation": aspect, "Eccentricity": ecc, "ConvexArea": c_area, "EquivDiameter": equiv,
+                "Extent": ext, "Solidity": sol, "roundness": rnd, "Compactness": compact,
+                "ShapeFactor1": sf1, "ShapeFactor2": sf2, "ShapeFactor3": sf3, "ShapeFactor4": sf4
+            }
+
+        raise ValueError("Inputs must contain either 6 basic raw measurements (Area, Perimeter, MajorAxisLength, MinorAxisLength, ConvexArea, BoundingBoxArea/Extent) or the 7 shape factor inputs.")
 
     def predict(self, raw_features: dict) -> dict:
-        """Single-row prediction. raw_features must contain exactly the 7 required features."""
+        """Single-row prediction."""
         return self.predict_batch([raw_features])[0]
 
     def predict_batch(self, raw_features_list: list) -> list:
-        """Batch prediction. raw_features_list is a list of dicts, each with the 7 required features."""
-        missing_any = []
-        for i, rf in enumerate(raw_features_list):
-            missing = [f for f in self.raw_feature_order if f not in rf]
-            if missing:
-                missing_any.append((i, missing))
-        if missing_any:
-            raise ValueError(f"Missing required raw features: {missing_any}")
+        """Batch prediction."""
+        list_16_dicts = [self._compute_16_features_from_dict(rf) for rf in raw_features_list]
+        features_16_order = self.bundle.get("features_16", [
+            'Area', 'Perimeter', 'MajorAxisLength', 'MinorAxisLength', 'AspectRation',
+            'Eccentricity', 'ConvexArea', 'EquivDiameter', 'Extent', 'Solidity',
+            'roundness', 'Compactness', 'ShapeFactor1', 'ShapeFactor2', 'ShapeFactor3', 'ShapeFactor4'
+        ])
+        
+        df16 = pd.DataFrame(list_16_dicts)[features_16_order].astype(float)
 
-        x_raw = pd.DataFrame(raw_features_list)[self.raw_feature_order].astype(float)
+        # 1. Derive 16-feature K-Means cluster ID
+        x16_scaled = self.cluster_scaler.transform(df16)
+        x16_pca = self.cluster_pca.transform(x16_scaled)
+        cluster_labels = self.cluster_kmeans.predict(x16_pca)
 
-        cluster_labels = self._derive_cluster(x_raw)
-        x_model = self._build_model_input(x_raw, cluster_labels).astype(float)
+        # 2. Prepare 7 features + 3 one-hot cluster features for MLP
+        features_7_order = self.raw_feature_order
+        df7 = df16[features_7_order].copy()
+        
+        for cluster_id in range(3):
+            df7[f"cluster_{cluster_id}"] = (cluster_labels == cluster_id).astype(int)
 
-        x_for_model = self.mlp_scaler.transform(x_model) if self.needs_scaling else x_model.values
+        df7_for_model = df7[self.model_feature_order].astype(float)
+        x_for_model = self.mlp_scaler.transform(df7_for_model) if self.needs_scaling else df7_for_model.values
 
+        # 3. Predict class & probabilities
         pred_idx = self.mlp_model.predict(x_for_model)
         proba = self.mlp_model.predict_proba(x_for_model) if hasattr(self.mlp_model, "predict_proba") else None
 
         results = []
         for i in range(len(raw_features_list)):
-            idx = int(pred_idx[i])
+            pred_val = pred_idx[i]
+            if isinstance(pred_val, (str, np.str_)):
+                pred_class = str(pred_val)
+            else:
+                pred_class = self.class_names[int(pred_val)]
+
+            all_17_vars = list_16_dicts[i].copy()
+            all_17_vars["Cluster"] = int(cluster_labels[i])
+
             entry = {
-                "predicted_class": self.class_names[idx],
+                "predicted_class": pred_class,
                 "cluster": int(cluster_labels[i]),
+                "all_features": all_17_vars
             }
             if proba is not None:
                 entry["probabilities"] = {
