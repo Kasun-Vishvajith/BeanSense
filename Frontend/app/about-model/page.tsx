@@ -103,12 +103,11 @@ export default function AboutModelPage() {
         <div className="pipeline-timeline">
           {PIPELINE_STEPS.map((s) => (
             <div key={s.step} className="pipeline-step">
-              <div className="step-num-node">{s.step}</div>
+              <div className="step-num-node" style={{ background: "var(--bg-white)", border: "2px solid var(--primary)" }}>
+                {s.icon}
+              </div>
               <div className="step-content">
-                <h3 style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                  {s.icon}
-                  {s.title}
-                </h3>
+                <h3>{s.title}</h3>
                 <p>{s.desc}</p>
               </div>
             </div>

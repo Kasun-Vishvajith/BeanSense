@@ -21,11 +21,6 @@ export default function Home() {
     <div className="page home-page">
       {/* Hero Section */}
       <section className="hero">
-        <div className="hero-pill">
-          <Sparkles className="w-4 h-4 text-amber-500 inline mr-1" />
-          <span>BSc Hons in Data Science · ML Final Project</span>
-        </div>
-
         <h1>
           Classify Dry Beans with <br />
           <span className="gradient-text">Neural Precision</span>
@@ -96,44 +91,40 @@ export default function Home() {
 
         <div className="process-grid">
           <div className="process-card glass-card-interactive">
-            <div className="step-badge">1</div>
-            <h3>
-              <Ruler className="w-5 h-5 text-blue-500 inline mr-1.5" />
-              7 Key Measurements
-            </h3>
+            <div className="step-badge" style={{ background: "var(--primary-light)" }}>
+              <Ruler className="w-5 h-5 text-blue-500" />
+            </div>
+            <h3>7 Key Measurements</h3>
             <p>
               Provide 7 uncorrelated shape metrics (eccentricity, convex area, extent, solidity, roundness, shape factors).
             </p>
           </div>
 
           <div className="process-card glass-card-interactive">
-            <div className="step-badge">2</div>
-            <h3>
-              <Microscope className="w-5 h-5 text-emerald-500 inline mr-1.5" />
-              Derived Clustering
-            </h3>
+            <div className="step-badge" style={{ background: "var(--secondary-light)" }}>
+              <Microscope className="w-5 h-5 text-emerald-500" />
+            </div>
+            <h3>Derived Clustering</h3>
             <p>
               The backend standardizes and projects inputs via PCA to auto-derive a coarse K-Means shape family (0/1/2).
             </p>
           </div>
 
           <div className="process-card glass-card-interactive">
-            <div className="step-badge">3</div>
-            <h3>
-              <Brain className="w-5 h-5 text-purple-500 inline mr-1.5" />
-              MLP Forward Pass
-            </h3>
+            <div className="step-badge" style={{ background: "rgba(168, 85, 247, 0.15)" }}>
+              <Brain className="w-5 h-5 text-purple-500" />
+            </div>
+            <h3>MLP Forward Pass</h3>
             <p>
               The 7 features + cluster code feed directly into the retrained Multi-Layer Perceptron neural network.
             </p>
           </div>
 
           <div className="process-card glass-card-interactive">
-            <div className="step-badge">4</div>
-            <h3>
-              <TrendingUp className="w-5 h-5 text-amber-500 inline mr-1.5" />
-              Confidence Breakdown
-            </h3>
+            <div className="step-badge" style={{ background: "rgba(245, 158, 11, 0.15)" }}>
+              <TrendingUp className="w-5 h-5 text-amber-500" />
+            </div>
+            <h3>Confidence Breakdown</h3>
             <p>
               Receive the predicted variety along with per-class Softmax probability distributions.
             </p>

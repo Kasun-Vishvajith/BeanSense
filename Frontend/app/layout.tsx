@@ -36,17 +36,16 @@ export default function RootLayout({
         <main className="main-content">{children}</main>
         <footer className="footer">
           <div className="footer-content">
-            <p className="footer-brand">
-              <strong>🫘 BeanSense</strong> · AI-Powered Dry Bean Variety Classifier
+            <p className="footer-brand" style={{ fontSize: "1.1rem", fontWeight: 800 }}>
+              Group 09
             </p>
             <p className="footer-sub">
               BSc Hons in Data Science · ML Final Project
             </p>
-            <div className="footer-badges">
-              <span className="tech-badge">Next.js 16</span>
-              <span className="tech-badge">FastAPI</span>
-              <span className="tech-badge">Scikit-Learn</span>
-              <span className="tech-badge">Optuna MLP</span>
+            <div className="footer-badges" style={{ marginTop: "0.5rem", gap: "0.5rem" }}>
+              <span className="tech-badge">Kasun Vishvajith</span>
+              <span className="tech-badge">Isuru Dulakshan</span>
+              <span className="tech-badge">Gayani Wathsala</span>
             </div>
           </div>
         </footer>

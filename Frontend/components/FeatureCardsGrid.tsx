@@ -9,6 +9,7 @@ import {
   XCircle,
   Microscope,
   AlertTriangle,
+  BookOpen,
 } from "lucide-react";
 
 function LatexMath({ formula }: { formula: string }) {
@@ -79,7 +80,7 @@ export const MORPH_FEATURES: MorphFeature[] = [
     category: "primary",
     deployed: false,
     vifReason: "VIF > 10 (Highly collinear with Area and MajorAxisLength)",
-    latexFormula: "L_{\\text{minor}} = 2 \\sqrt{\\lambda_2} \\quad (\\lambda_2 = \\text{Min Moment Eigenvalue})",
+    latexFormula: "L_{\\text{minor}} = 2\\sqrt{\\lambda_2} \\\\ \\small(\\lambda_2 = \\text{Min Moment Eigenvalue})",
     plainFormula: "Minor Axis Length (b)",
     description: "Length of the transverse axis perpendicular to the major axis passing through the centroid.",
     cvExplanation: "Fitted using best-fit ellipse. Measures the maximum cross-sectional width of the bean kernel.",
@@ -371,6 +372,8 @@ export default function FeatureCardsGrid() {
                   fontSize: "0.85rem",
                   color: "var(--fg)",
                   fontWeight: 700,
+                  overflowX: "auto",
+                  maxWidth: "100%",
                 }}
               >
                 <div style={{ fontSize: "0.7rem", color: "var(--gray-500)", textTransform: "uppercase", fontWeight: 700, marginBottom: "0.2rem" }}>
@@ -411,6 +414,42 @@ export default function FeatureCardsGrid() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* 📖 Simple Variable Glossary Legend */}
+      <div
+        className="glass-card"
+        style={{
+          marginTop: "2.5rem",
+          padding: "1.25rem 1.5rem",
+          borderLeft: "4px solid var(--primary)",
+          background: "var(--card-bg)",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
+          <BookOpen className="w-5 h-5 text-emerald-500" />
+          <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0 }}>
+            📖 Quick Formula Variable Legend
+          </h3>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+            gap: "0.65rem",
+            fontSize: "0.85rem",
+            color: "var(--gray-500)",
+          }}
+        >
+          <div><strong>A</strong>: Bean Pixel Area (total surface area)</div>
+          <div><strong>P</strong>: Perimeter (outer boundary contour length)</div>
+          <div><strong>L_major (a)</strong>: Major Axis Length (longest length)</div>
+          <div><strong>L_minor (b)</strong>: Minor Axis Length (shortest width)</div>
+          <div><strong>a², b²</strong>: Major and Minor Semi-Axis Radii squared</div>
+          <div><strong>A_convex</strong>: Convex Hull Area (outer polygon area)</div>
+          <div><strong>D_eq</strong>: Equivalent Diameter (circle diameter)</div>
+        </div>
       </div>
     </div>
   );

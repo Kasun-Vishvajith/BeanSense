@@ -5,7 +5,6 @@ import {
   fetchMetadata,
   fetchPrediction,
   extractImage,
-  validateFeatureValue,
   PredictRequest,
   PredictResponse,
   FeatureMetadataMap,
@@ -23,6 +22,9 @@ import {
   AlertTriangle,
   AlertOctagon,
   XCircle,
+  CheckCircle2,
+  HelpCircle,
+  Info,
 } from "lucide-react";
 
 const BEAN_THUMBNAILS: Record<string, string> = {
@@ -35,7 +37,71 @@ const BEAN_THUMBNAILS: Record<string, string> = {
   SIRA: "/beans/sira.png",
 };
 
-const RAW_KEYS = Object.keys(RAW_FEATURE_LABELS);
+/**
+ * Machine-Trained Feature Space Distribution (UCI Dry Bean Dataset).
+ * Defines valid dataset range bounds, dataset mean, std, and descriptions for all 6 primary raw measurements.
+ */
+export interface RawTrainedRegion {
+  min: number;
+  max: number;
+  mean: number;
+  std: number;
+  unit: string;
+  desc: string;
+}
+
+export const TRAINED_REGIONS: Record<string, RawTrainedRegion> = {
+  Area: {
+    min: 20420,
+    max: 254616,
+    mean: 53048,
+    std: 29324,
+    unit: "px²",
+    desc: "Total count of interior foreground pixels inside the bean contour",
+  },
+  Perimeter: {
+    min: 524.7,
+    max: 1985.4,
+    mean: 855.3,
+    std: 214.3,
+    unit: "px",
+    desc: "Continuous boundary arc length outlining the outer bean silhouette",
+  },
+  MajorAxisLength: {
+    min: 183.6,
+    max: 738.8,
+    mean: 320.1,
+    std: 85.7,
+    unit: "px",
+    desc: "Length of the longest longitudinal central axis passing through centroid",
+  },
+  MinorAxisLength: {
+    min: 122.5,
+    max: 460.2,
+    mean: 202.3,
+    std: 45.0,
+    unit: "px",
+    desc: "Length of the shortest transverse width axis perpendicular to major axis",
+  },
+  ConvexArea: {
+    min: 20684,
+    max: 251082,
+    mean: 53736,
+    std: 29803,
+    unit: "px²",
+    desc: "Pixel area enclosed by the minimum convex polygon hull",
+  },
+  BoundingBoxArea: {
+    min: 28145,
+    max: 332608,
+    mean: 70892,
+    std: 38815,
+    unit: "px²",
+    desc: "Pixel area of the minimum bounding rectangle enclosing the bean mask",
+  },
+};
+
+const RAW_KEYS = Object.keys(TRAINED_REGIONS);
 
 export default function PredictionForm() {
   const [metadata, setMetadata] = useState<FeatureMetadataMap | null>(null);
@@ -53,8 +119,7 @@ export default function PredictionForm() {
       .then((meta) => setMetadata(meta))
       .catch((err) => {
         setMetaError(
-          `Could not load feature metadata from backend: ${err.message}. ` +
-            `Make sure the backend Python server is running.`
+          `Could not fetch backend metadata: ${err.message}. Ensure Python server is running.`
         );
       });
   }, []);
@@ -87,22 +152,35 @@ export default function PredictionForm() {
     setResult(null);
     setLoading(true);
 
-    // Build request
     const request: Record<string, number> = {};
     for (const key of RAW_KEYS) {
       const val = parseFloat(formValues[key]);
       if (isNaN(val)) {
-        setError(`Invalid numeric value for ${RAW_FEATURE_LABELS[key].label}: "${formValues[key]}"`);
+        setError(`Invalid numeric value for ${RAW_FEATURE_LABELS[key] || key}: "${formValues[key]}"`);
         setLoading(false);
         return;
       }
       request[key] = val;
     }
 
+    // ── Hard Block: Negative Values ──────────────────────────────────
+    const negKeys = RAW_KEYS.filter((k) => {
+      const v = parseFloat(formValues[k]);
+      return !isNaN(v) && v < 0;
+    });
+    if (negKeys.length > 0) {
+      const names = negKeys
+        .map((k) => typeof RAW_FEATURE_LABELS[k] === "object"
+          ? (RAW_FEATURE_LABELS[k] as unknown as { label: string }).label
+          : (RAW_FEATURE_LABELS[k] || k))
+        .join(", ");
+      setError(`Negative values are not physically valid and prediction is blocked. Fix: ${names}.`);
+      setLoading(false);
+      return;
+    }
+
     try {
-      const prediction = await fetchPrediction(
-        request as unknown as PredictRequest
-      );
+      const prediction = await fetchPrediction(request as unknown as PredictRequest);
       setResult(prediction);
     } catch (err: unknown) {
       if (err instanceof Error) {
@@ -150,25 +228,86 @@ export default function PredictionForm() {
     }
   };
 
-  // Collect any field warnings currently in form
-  const fieldWarnings = RAW_KEYS.map((key) => {
-    const valStr = formValues[key];
-    const warn = valStr ? validateFeatureValue(key, valStr, metadata) : null;
-    return { key, label: RAW_FEATURE_LABELS[key]?.label || key, warn };
-  }).filter((item) => item.warn !== null);
+  // ── Inter-Feature Geometric Relational Consistency Checks ───────────
+  const getGeometricRelations = () => {
+    const area = parseFloat(formValues["Area"] || "0");
+    const perimeter = parseFloat(formValues["Perimeter"] || "0");
+    const major = parseFloat(formValues["MajorAxisLength"] || "0");
+    const minor = parseFloat(formValues["MinorAxisLength"] || "0");
+    const convex = parseFloat(formValues["ConvexArea"] || "0");
+    const bbox = parseFloat(formValues["BoundingBoxArea"] || "0");
+
+    const issues: { type: "error" | "warning"; message: string }[] = [];
+
+    // Relational Check 1: ConvexArea >= Area
+    if (area > 0 && convex > 0 && convex < area) {
+      issues.push({
+        type: "error",
+        message: `Convex Area (${convex.toLocaleString()} px²) cannot be smaller than Area (${area.toLocaleString()} px²). The outer convex polygon hull must enclose the bean mask.`,
+      });
+    }
+
+    // Relational Check 2: BoundingBoxArea >= ConvexArea
+    if (convex > 0 && bbox > 0 && bbox < convex) {
+      issues.push({
+        type: "error",
+        message: `Bounding Box Area (${bbox.toLocaleString()} px²) cannot be smaller than Convex Area (${convex.toLocaleString()} px²). Bounding rectangle must enclose the convex hull.`,
+      });
+    }
+
+    // Relational Check 3: MajorAxisLength >= MinorAxisLength
+    if (major > 0 && minor > 0 && minor > major) {
+      issues.push({
+        type: "error",
+        message: `Minor Axis Length (${minor.toFixed(1)} px) cannot be greater than Major Axis Length (${major.toFixed(1)} px).`,
+      });
+    }
+
+    // Relational Check 4: Perimeter > 2 * MajorAxisLength
+    if (major > 0 && perimeter > 0 && perimeter <= 2 * major) {
+      issues.push({
+        type: "warning",
+        message: `Perimeter (${perimeter.toFixed(1)} px) is physically too short relative to Major Axis Length (${major.toFixed(1)} px).`,
+      });
+    }
+
+    return issues;
+  };
+
+  const relationalIssues = getGeometricRelations();
+
+  // ── Out-of-Bound & Negative Value Checks (frontend-only) ────────────
+  const negativeFields: { key: string; label: string; value: number }[] = [];
+  const outOfBoundsFields: { key: string; label: string; value: number; min: number; max: number; unit: string }[] = [];
+
+  for (const key of RAW_KEYS) {
+    const valStr = formValues[key] || "";
+    const val = parseFloat(valStr);
+    if (!isNaN(val)) {
+      const region = TRAINED_REGIONS[key];
+      const label = typeof RAW_FEATURE_LABELS[key] === "object"
+        ? (RAW_FEATURE_LABELS[key] as unknown as { label: string }).label
+        : (RAW_FEATURE_LABELS[key] || key);
+      if (val < 0) {
+        negativeFields.push({ key, label, value: val });
+      } else if (val > 0 && (val < region.min || val > region.max)) {
+        outOfBoundsFields.push({ key, label, value: val, min: region.min, max: region.max, unit: region.unit });
+      }
+    }
+  }
 
   return (
     <div className="predict-container">
-      {/* Photo Upload Box Card */}
-      <div className="glass-card" style={{ marginBottom: "0.5rem", padding: "1.5rem" }}>
+      {/* OpenCV Photo Upload Box Card */}
+      <div className="glass-card" style={{ marginBottom: "0.75rem", padding: "1.5rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
           <div>
             <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--fg)", display: "flex", alignItems: "center", gap: "0.4rem" }}>
               <Camera className="w-5 h-5 text-blue-500" />
-              Upload Bean Image (OpenCV Auto Extraction)
+              Auto-Extract Measurements from Bean Photo (OpenCV)
             </h3>
             <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.85rem", color: "var(--gray-500)" }}>
-              Upload a bean photo to automatically measure pixel contours, calculate 16 shape features, and classify!
+              Upload a dry bean photo to extract contour pixels and calculate the 6 raw measurements automatically.
             </p>
           </div>
         </div>
@@ -187,18 +326,13 @@ export default function PredictionForm() {
               border: "2px dashed var(--gray-300)",
               background: "var(--bg-muted)",
               cursor: "pointer",
-              transition: "all 0.2s ease"
+              transition: "all 0.2s ease",
             }}
           >
             <UploadCloud className="w-8 h-8 text-blue-500" style={{ marginBottom: "0.5rem" }} />
             <span style={{ fontWeight: 600, fontSize: "0.95rem", color: "var(--fg)" }}>Click or Drag Bean Photo Here</span>
             <span style={{ fontSize: "0.8rem", color: "var(--gray-500)", marginTop: "0.25rem" }}>Supports JPG, PNG, WEBP</span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageFileChange}
-              style={{ display: "none" }}
-            />
+            <input type="file" accept="image/*" onChange={handleImageFileChange} style={{ display: "none" }} />
           </label>
 
           {uploadedImagePreview && (
@@ -209,16 +343,16 @@ export default function PredictionForm() {
         </div>
       </div>
 
-      {/* Sample Bean Selector Chips */}
-      <div className="sample-selector-box">
+      {/* Preset Variety Selection Chips */}
+      <div className="sample-selector-box" style={{ marginBottom: "1rem" }}>
         <div className="sample-selector-title">
           <label style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
             <FlaskConical className="w-4 h-4 text-emerald-500" />
-            Quick Test · Select Bean Variety Preset
+            Quick Test Presets
           </label>
           {selectedSample && (
             <span className="field-hint-badge">
-              Loaded: <strong>{selectedSample}</strong>
+              Active Preset: <strong>{selectedSample}</strong>
             </span>
           )}
         </div>
@@ -245,43 +379,111 @@ export default function PredictionForm() {
         </div>
       </div>
 
-      {/* Metadata error callout */}
+      {/* Metadata fetch error notification */}
       {metaError && (
-        <div className="error-callout">
+        <div className="error-callout" style={{ marginBottom: "1rem" }}>
           <AlertTriangle className="w-5 h-5 text-rose-500" />
           <div>{metaError}</div>
         </div>
       )}
 
-      {/* Main Form for 6 Basic Raw Measurements */}
+      {/* Main Input Form for 6 Basic Raw Image Measurements */}
       <form onSubmit={handleSubmit} className="glass-card">
-        <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "1.25rem", color: "var(--fg)", display: "flex", alignItems: "center", gap: "0.4rem" }}>
-          <Ruler className="w-5 h-5 text-blue-500" />
-          Enter 6 Basic Raw Image Measurements
-        </h3>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.75rem" }}>
+          <div>
+            <h3 style={{ fontSize: "1.15rem", fontWeight: 700, margin: 0, color: "var(--fg)", display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <Ruler className="w-5 h-5 text-blue-500" />
+              Enter 6 Basic Raw Image Measurements
+            </h3>
+            <p style={{ fontSize: "0.85rem", color: "var(--gray-500)", marginTop: "0.25rem" }}>
+              Values are automatically evaluated against the machine-trained distribution bounds (13,543 UCI samples).
+            </p>
+          </div>
 
+          <span
+            style={{
+              padding: "0.35rem 0.75rem",
+              background: "var(--secondary-light)",
+              color: "var(--secondary-hover)",
+              borderRadius: "20px",
+              fontSize: "0.78rem",
+              fontWeight: 700,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.3rem",
+            }}
+          >
+            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+            Machine-Trained Region Bounds
+          </span>
+        </div>
+
+        {/* 6 Input Fields Grid */}
         <div className="form-grid">
           {RAW_KEYS.map((key) => {
-            const info = RAW_FEATURE_LABELS[key];
-            const meta = metadata?.[key];
+            const region = TRAINED_REGIONS[key];
+            const meta = metadata?.[key] || region;
             const valStr = formValues[key] || "";
-            const warn = valStr ? validateFeatureValue(key, valStr, metadata) : null;
-            const isNegative = warn?.type === "negative";
-            const isOutOfRange = warn?.type === "out_of_range";
+            const valNum = parseFloat(valStr);
+            const isValid = !isNaN(valNum) && valNum > 0;
+            const isInside = isValid && valNum >= region.min && valNum <= region.max;
+            const isNegative = !isNaN(valNum) && valNum <= 0;
+            const isOutOfRange = isValid && (valNum < region.min || valNum > region.max);
+
+            // Progress percent relative to trained region min-max
+            const pct = isValid
+              ? Math.min(100, Math.max(0, ((valNum - region.min) / (region.max - region.min)) * 100))
+              : 0;
 
             return (
               <div key={key} className="form-field">
-                <div className="field-label-row">
-                  <label htmlFor={`field-${key}`}>
-                    {info.label} <span style={{ opacity: 0.5, fontSize: "0.82rem" }}>({info.unit})</span>
+                {/* Header label & Status Badge */}
+                <div className="field-label-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }}>
+                  <label htmlFor={`field-${key}`} style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--fg)" }}>
+                    {typeof RAW_FEATURE_LABELS[key] === "object" ? (RAW_FEATURE_LABELS[key] as unknown as { label: string }).label : (RAW_FEATURE_LABELS[key] || key)}{" "}
+                    <span style={{ opacity: 0.6, fontSize: "0.78rem" }}>({region.unit})</span>
                   </label>
-                  {meta && (
-                    <span className="field-hint-badge">
-                      Range: {meta.min.toFixed(0)} to {meta.max.toFixed(0)}
+
+                  {/* Machine Trained Status Pill Badge */}
+                  {isValid && (
+                    <span
+                      style={{
+                        fontSize: "0.72rem",
+                        fontWeight: 700,
+                        padding: "0.15rem 0.55rem",
+                        borderRadius: "12px",
+                        background: isInside
+                          ? "var(--secondary-light)"
+                          : isOutOfRange
+                            ? "var(--accent-light)"
+                            : "var(--rose-light)",
+                        color: isInside
+                          ? "var(--secondary-hover)"
+                          : isOutOfRange
+                            ? "var(--accent-hover)"
+                            : "var(--rose)",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.25rem",
+                      }}
+                    >
+                      {isInside ? (
+                        <>
+                          <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                          In Trained Region
+                        </>
+                      ) : (
+                        <>
+                          <AlertTriangle className="w-3 h-3 text-amber-500" />
+                          Out of Bounds
+                        </>
+                      )}
                     </span>
                   )}
                 </div>
-                <div className="input-wrapper">
+
+                {/* Input Text Box */}
+                <div className="input-wrapper" style={{ position: "relative" }}>
                   <input
                     id={`field-${key}`}
                     type="number"
@@ -289,52 +491,64 @@ export default function PredictionForm() {
                     className="input-field"
                     style={{
                       borderColor: isNegative
-                        ? "var(--danger, #ef4444)"
+                        ? "var(--rose)"
                         : isOutOfRange
-                        ? "#f59e0b"
-                        : undefined,
+                          ? "var(--accent)"
+                          : isInside
+                            ? "var(--secondary)"
+                            : undefined,
                       backgroundColor: isNegative
-                        ? "rgba(239, 68, 68, 0.05)"
+                        ? "rgba(244, 63, 94, 0.05)"
                         : isOutOfRange
-                        ? "rgba(245, 158, 11, 0.05)"
-                        : undefined,
+                          ? "rgba(245, 158, 11, 0.05)"
+                          : undefined,
+                      fontWeight: 600,
                     }}
-                    placeholder={info.desc}
+                    placeholder={`e.g. ${region.mean.toFixed(0)}`}
                     value={formValues[key] || ""}
                     onChange={(e) => handleChange(key, e.target.value)}
                     required
                   />
                 </div>
-                {warn && (
+
+                {/* Machine Trained Region Range Bar */}
+                <div style={{ marginTop: "0.35rem" }}>
                   <div
                     style={{
-                      fontSize: "0.78rem",
-                      marginTop: "0.25rem",
-                      fontWeight: 500,
-                      color: isNegative ? "#dc2626" : "#d97706",
                       display: "flex",
-                      alignItems: "center",
-                      gap: "0.25rem",
+                      justifyContent: "space-between",
+                      fontSize: "0.72rem",
+                      color: "var(--gray-500)",
+                      marginBottom: "0.2rem",
                     }}
                   >
-                    {isNegative ? (
-                      <AlertOctagon className="w-3.5 h-3.5 text-rose-600 inline" />
-                    ) : (
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-500 inline" />
-                    )}
-                    <span>{warn.message}</span>
+                    <span>Min: {region.min.toLocaleString()}</span>
+                    <span style={{ fontWeight: 600 }}>Trained Valid Region</span>
+                    <span>Max: {region.max.toLocaleString()}</span>
                   </div>
-                )}
+
+                  {/* Progress Gauge track */}
+                  <div style={{ width: "100%", height: "4px", background: "var(--gray-200)", borderRadius: "2px", overflow: "hidden", position: "relative" }}>
+                    <div
+                      style={{
+                        width: `${pct}%`,
+                        height: "100%",
+                        background: isInside ? "var(--secondary)" : isOutOfRange ? "var(--accent)" : "var(--rose)",
+                        transition: "width 0.3s ease",
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
             );
           })}
         </div>
 
-        {/* Aggregate Warning Banner before submission */}
-        {fieldWarnings.length > 0 && (
+        {/* Real-time Relational & Range Alert Box */}
+        {relationalIssues.length > 0 && (
           <div
             style={{
-              margin: "1.25rem 0 0.5rem 0",
+              marginTop: "1.25rem",
               padding: "0.85rem 1.1rem",
               borderRadius: "8px",
               background: "#fffbeb",
@@ -342,23 +556,89 @@ export default function PredictionForm() {
               borderLeft: "4px solid #f59e0b",
               color: "#92400e",
               fontSize: "0.85rem",
-              lineHeight: "1.4",
-              display: "flex",
-              alignItems: "flex-start",
-              gap: "0.5rem"
             }}
           >
-            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" style={{ marginTop: "2px" }} />
-            <div>
-              <strong>Out-of-Range Parameter Alert:</strong>
-              <p style={{ margin: "0.25rem 0 0 0" }}>
-                One or more parameter values are negative or outside the trained model bounds. The model will still compute a prediction, but <strong>results may be wrong or misleading</strong>.
-              </p>
+            <div style={{ fontWeight: 700, display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.35rem" }}>
+              <AlertTriangle className="w-4 h-4 text-amber-600" />
+              Inter-Feature Geometric Relational Warnings
             </div>
+            <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.83rem" }}>
+              {relationalIssues.map((item, idx) => (
+                <li key={idx} style={{ marginBottom: "0.2rem" }}>
+                  {item.message}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
-        <div className="form-actions">
+        {/* ── Negative Value Hard Block Banner ─────────────────────── */}
+        {negativeFields.length > 0 && (
+          <div
+            style={{
+              marginTop: "1.25rem",
+              padding: "1rem 1.15rem",
+              borderRadius: "8px",
+              background: "#fff1f2",
+              border: "1px solid #fecdd3",
+              borderLeft: "4px solid #f43f5e",
+              color: "#9f1239",
+              fontSize: "0.85rem",
+            }}
+          >
+            <div style={{ fontWeight: 700, display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.4rem" }}>
+              <XCircle className="w-4 h-4 text-rose-600" />
+              Prediction Blocked — Negative Values Detected
+            </div>
+            <p style={{ margin: "0 0 0.4rem 0", fontSize: "0.83rem" }}>
+              Physical bean measurements cannot be negative. Prediction will not run until these are corrected.
+            </p>
+            <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.83rem" }}>
+              {negativeFields.map((f) => (
+                <li key={f.key}>
+                  <strong>{f.label}</strong>: {f.value} — must be a positive number
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* ── Out-of-Bounds Advisory Warning Banner ─────────────────── */}
+        {outOfBoundsFields.length > 0 && negativeFields.length === 0 && (
+          <div
+            style={{
+              marginTop: "1.25rem",
+              padding: "1rem 1.15rem",
+              borderRadius: "8px",
+              background: "#fffbeb",
+              border: "1px solid #fde68a",
+              borderLeft: "4px solid #f59e0b",
+              color: "#78350f",
+              fontSize: "0.85rem",
+            }}
+          >
+            <div style={{ fontWeight: 700, display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.4rem" }}>
+              <AlertOctagon className="w-4 h-4 text-amber-600" />
+              ⚠️ Out-of-Training-Bounds Warning — Result May Be Unreliable
+            </div>
+            <p style={{ margin: "0 0 0.5rem 0", fontSize: "0.83rem" }}>
+              The following {outOfBoundsFields.length === 1 ? "field" : "fields"} fall outside the value range seen during model training
+              (UCI Dry Bean Dataset, 13,543 samples). The MLP will still predict, but accuracy is{" "}
+              <strong>not guaranteed</strong> for out-of-distribution inputs.
+            </p>
+            <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.83rem" }}>
+              {outOfBoundsFields.map((f) => (
+                <li key={f.key} style={{ marginBottom: "0.2rem" }}>
+                  <strong>{f.label}</strong>: {f.value.toLocaleString()} {f.unit}{" "}
+                  — trained range is [{f.min.toLocaleString()} – {f.max.toLocaleString()}] {f.unit}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="form-actions" style={{ marginTop: "1.5rem" }}>
           <button type="submit" disabled={loading} className="submit-btn" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
             {loading ? (
               <>
@@ -396,9 +676,36 @@ export default function PredictionForm() {
         </div>
       )}
 
-      {/* Result Display */}
+      {/* Out-of-Bounds reminder alongside result */}
+      {result && outOfBoundsFields.length > 0 && (
+        <div
+          style={{
+            marginTop: "1.25rem",
+            padding: "0.85rem 1.1rem",
+            borderRadius: "8px",
+            background: "#fffbeb",
+            border: "1px solid #fde68a",
+            borderLeft: "4px solid #f59e0b",
+            color: "#78350f",
+            fontSize: "0.83rem",
+            display: "flex",
+            gap: "0.6rem",
+            alignItems: "flex-start",
+          }}
+        >
+          <AlertOctagon className="w-5 h-5 text-amber-500 flex-shrink-0" style={{ marginTop: "2px" }} />
+          <div>
+            <strong>⚠️ Result Advisory:</strong> {outOfBoundsFields.length === 1 ? "1 input value is" : `${outOfBoundsFields.length} input values are`} outside the
+            training data bounds. This prediction may be inaccurate for out-of-distribution inputs.{" "}
+            <span style={{ opacity: 0.8 }}>
+              ({outOfBoundsFields.map((f) => f.label).join(", ")})
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Prediction Result Display */}
       {result && <PredictionResult result={result} />}
     </div>
   );
 }
-
