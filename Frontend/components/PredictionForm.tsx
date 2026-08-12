@@ -2,17 +2,6 @@
 
 import { useState, useEffect } from "react";
 import {
-  Camera,
-  Upload,
-  Sparkles,
-  Sliders,
-  AlertTriangle,
-  AlertCircle,
-  RotateCcw,
-  FlaskConical,
-  CheckCircle2,
-} from "lucide-react";
-import {
   fetchMetadata,
   fetchPrediction,
   extractImage,
@@ -24,6 +13,16 @@ import {
 } from "@/lib/api";
 import PredictionResult from "./PredictionResult";
 
+const BEAN_EMOJIS: Record<string, string> = {
+  BARBUNYA: "🫘",
+  BOMBAY: "⚪",
+  CALI: "🥬",
+  DERMASON: "🧆",
+  HOROZ: "🐓",
+  SEKER: "🍬",
+  SIRA: "🌾",
+};
+
 const RAW_KEYS = Object.keys(RAW_FEATURE_LABELS);
 
 export default function PredictionForm() {
@@ -34,8 +33,8 @@ export default function PredictionForm() {
   const [result, setResult] = useState<PredictResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
-  const [uploadedImagePreview, setUploadedImagePreview] = useState<string | null>(null);
 
+  // Pre-fill default sample (SEKER) on mount
   useEffect(() => {
     loadSample("SEKER");
     fetchMetadata()
@@ -76,6 +75,7 @@ export default function PredictionForm() {
     setResult(null);
     setLoading(true);
 
+    // Build request
     const request: Record<string, number> = {};
     for (const key of RAW_KEYS) {
       const val = parseFloat(formValues[key]);
@@ -102,6 +102,8 @@ export default function PredictionForm() {
       setLoading(false);
     }
   };
+
+  const [uploadedImagePreview, setUploadedImagePreview] = useState<string | null>(null);
 
   const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -137,154 +139,138 @@ export default function PredictionForm() {
   };
 
   return (
-    <div className="space-y-8">
-      {/* OpenCV Image Extraction Box */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <div className="flex items-center justify-between gap-4 mb-4">
+    <div className="predict-container">
+      {/* Photo Upload Box Card */}
+      <div className="glass-card" style={{ marginBottom: "0.5rem", padding: "1.5rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
           <div>
-            <span className="section-badge mb-2">Auto Feature Extraction</span>
-            <h3 className="font-display text-xl font-normal text-slate-900 mt-1 flex items-center gap-2">
-              <Camera className="w-5 h-5 text-[#0052FF]" />
-              <span>Upload Bean Photo (OpenCV Contour Analysis)</span>
+            <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--fg)" }}>
+              📷 Upload Bean Image (OpenCV Auto Extraction)
             </h3>
-            <p className="text-sm text-slate-500 mt-1">
-              Upload a bean image to measure pixel contours, extract shape features, and classify variety.
+            <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.85rem", color: "var(--gray-500)" }}>
+              Upload a bean photo to automatically measure pixel contours, calculate 16 shape features, and classify!
             </p>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-4">
-          <label className="flex-1 w-full flex flex-col items-center justify-center p-6 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 hover:border-[#0052FF]/50 cursor-pointer transition-all">
-            <Upload className="w-8 h-8 text-[#0052FF] mb-2" />
-            <span className="font-semibold text-sm text-slate-800">
-              Click or Drag Bean Photo Here
-            </span>
-            <span className="text-xs text-slate-400 mt-1 font-mono">
-              JPG, PNG, WEBP supported
-            </span>
+        <div style={{ display: "flex", gap: "1.25rem", alignItems: "center", flexWrap: "wrap" }}>
+          <label
+            style={{
+              flex: 1,
+              minWidth: "240px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "1.5rem",
+              borderRadius: "8px",
+              border: "2px dashed var(--gray-300)",
+              background: "var(--bg-muted)",
+              cursor: "pointer",
+              transition: "all 0.2s ease"
+            }}
+          >
+            <span style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🖼️</span>
+            <span style={{ fontWeight: 600, fontSize: "0.95rem", color: "var(--fg)" }}>Click or Drag Bean Photo Here</span>
+            <span style={{ fontSize: "0.8rem", color: "var(--gray-500)", marginTop: "0.25rem" }}>Supports JPG, PNG, WEBP</span>
             <input
               type="file"
               accept="image/*"
               onChange={handleImageFileChange}
-              className="hidden"
+              style={{ display: "none" }}
             />
           </label>
 
           {uploadedImagePreview && (
-            <div className="w-28 h-28 rounded-xl overflow-hidden border border-slate-200 flex-shrink-0 relative">
-              <img
-                src={uploadedImagePreview}
-                alt="Uploaded Bean Preview"
-                className="w-full h-full object-cover"
-              />
+            <div style={{ width: "110px", height: "110px", borderRadius: "8px", overflow: "hidden", border: "2px solid var(--gray-200)" }}>
+              <img src={uploadedImagePreview} alt="Uploaded Bean Preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
           )}
         </div>
       </div>
 
-      {/* Preset Bean Variety Selector */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <div className="flex items-center justify-between gap-4 mb-4">
-          <div>
-            <span className="section-badge mb-1">Quick Testing</span>
-            <h4 className="font-sans text-sm font-semibold text-slate-900 mt-1 flex items-center gap-2">
-              <FlaskConical className="w-4 h-4 text-[#0052FF]" />
-              <span>Select Preset Variety Sample</span>
-            </h4>
-          </div>
+      {/* Sample Bean Selector Chips */}
+      <div className="sample-selector-box">
+        <div className="sample-selector-title">
+          <label>🧪 Quick Test · Select Bean Variety Preset</label>
           {selectedSample && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0052FF]/10 text-[#0052FF] font-mono text-xs font-medium">
+            <span className="field-hint-badge">
               Loaded: <strong>{selectedSample}</strong>
             </span>
           )}
         </div>
-
-        <div className="flex flex-wrap gap-2.5">
-          {Object.keys(SAMPLE_BEANS).map((cls) => {
-            const isSelected = selectedSample === cls;
-            return (
-              <button
-                key={cls}
-                type="button"
-                onClick={() => loadSample(cls)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  isSelected
-                    ? "bg-[#0052FF] text-white shadow-sm shadow-blue-500/30 scale-105"
-                    : "bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-100"
-                }`}
-              >
-                <CheckCircle2 className={`w-4 h-4 ${isSelected ? "text-white" : "text-slate-400"}`} />
-                <span>{cls}</span>
-              </button>
-            );
-          })}
+        <div className="sample-chips">
+          {Object.keys(SAMPLE_BEANS).map((cls) => (
+            <button
+              key={cls}
+              type="button"
+              className={`sample-chip ${selectedSample === cls ? "active" : ""}`}
+              onClick={() => loadSample(cls)}
+            >
+              <span>{BEAN_EMOJIS[cls] || "🫘"}</span>
+              <span>{cls}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Metadata Warning Callout */}
+      {/* Metadata error callout */}
       {metaError && (
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+        <div className="error-callout">
+          <span>⚠️</span>
           <div>{metaError}</div>
         </div>
       )}
 
-      {/* Main Measurements Input Form */}
-      <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-        <div className="mb-6">
-          <span className="section-badge mb-2">Morphological Inputs</span>
-          <h3 className="font-display text-2xl font-normal text-slate-900 mt-1 flex items-center gap-2.5">
-            <Sliders className="w-6 h-6 text-[#0052FF]" />
-            <span>Enter 6 Basic Raw Image Measurements</span>
-          </h3>
-        </div>
+      {/* Main Form for 6 Basic Raw Measurements */}
+      <form onSubmit={handleSubmit} className="glass-card">
+        <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "1.25rem", color: "var(--fg)" }}>
+          📐 Enter 6 Basic Raw Image Measurements
+        </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+        <div className="form-grid">
           {RAW_KEYS.map((key) => {
             const info = RAW_FEATURE_LABELS[key];
             const meta = metadata?.[key];
             return (
-              <div key={key} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <label htmlFor={`field-${key}`} className="font-medium text-slate-700">
-                    {info.label} <span className="text-slate-400">({info.unit})</span>
+              <div key={key} className="form-field">
+                <div className="field-label-row">
+                  <label htmlFor={`field-${key}`}>
+                    {info.label} <span style={{ opacity: 0.5, fontSize: "0.82rem" }}>({info.unit})</span>
                   </label>
                   {meta && (
-                    <span className="font-mono text-[11px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
-                      Range: {meta.min.toFixed(0)} – {meta.max.toFixed(0)}
+                    <span className="field-hint-badge">
+                      Range: {meta.min.toFixed(0)} to {meta.max.toFixed(0)}
                     </span>
                   )}
                 </div>
-                <input
-                  id={`field-${key}`}
-                  type="number"
-                  step="any"
-                  className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 font-mono text-sm focus:bg-white focus:ring-2 focus:ring-[#0052FF] focus:border-transparent outline-none transition-all"
-                  placeholder={info.desc}
-                  value={formValues[key] || ""}
-                  onChange={(e) => handleChange(key, e.target.value)}
-                  required
-                />
+                <div className="input-wrapper">
+                  <input
+                    id={`field-${key}`}
+                    type="number"
+                    step="any"
+                    className="input-field"
+                    placeholder={info.desc}
+                    value={formValues[key] || ""}
+                    onChange={(e) => handleChange(key, e.target.value)}
+                    required
+                  />
+                </div>
               </div>
             );
           })}
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-4 border-t border-slate-100 pt-6">
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full sm:w-auto h-12 px-8 rounded-xl bg-gradient-to-r from-[#0052FF] to-[#4D7CFF] text-white font-medium text-sm shadow-sm hover:shadow-accent hover:-translate-y-0.5 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-          >
+        <div className="form-actions">
+          <button type="submit" disabled={loading} className="submit-btn">
             {loading ? (
               <>
-                <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                <span>Computing 16 Features &amp; MLP Pass...</span>
+                <span className="spinner" />
+                <span>Computing 16 Features &amp; MLP Inference...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-white" />
-                <span>Classify Bean Variety</span>
+                <span>✨ Classify Bean Variety</span>
               </>
             )}
           </button>
@@ -292,19 +278,18 @@ export default function PredictionForm() {
           <button
             type="button"
             onClick={resetToDefaults}
+            className="secondary-btn"
             disabled={loading}
-            className="w-full sm:w-auto h-12 px-6 rounded-xl border border-slate-200 bg-white text-slate-600 font-medium text-sm hover:bg-slate-50 hover:text-slate-900 transition-all flex items-center justify-center gap-2"
           >
-            <RotateCcw className="w-4 h-4 text-slate-500" />
-            <span>Reset Inputs</span>
+            🔄 Reset Inputs
           </button>
         </div>
       </form>
 
       {/* Error Callout */}
       {error && (
-        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
+        <div className="error-callout" style={{ marginTop: "1.5rem" }}>
+          <span>❌</span>
           <div>
             <strong>Prediction Failed:</strong> {error}
           </div>
