@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { fetchHealth } from "@/lib/api";
+import { Sparkles } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -33,7 +34,9 @@ export default function Navbar() {
     <nav className="navbar">
       <div className="navbar-brand">
         <Link href="/">
-          <span className="brand-icon">🫘</span>
+          <span className="brand-icon">
+            <Sparkles className="w-5 h-5 text-white" />
+          </span>
           <span className="brand-text">BeanSense</span>
         </Link>
       </div>

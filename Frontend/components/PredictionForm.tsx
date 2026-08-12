@@ -13,6 +13,17 @@ import {
   SAMPLE_BEANS,
 } from "@/lib/api";
 import PredictionResult from "./PredictionResult";
+import {
+  Camera,
+  UploadCloud,
+  FlaskConical,
+  Ruler,
+  Sparkles,
+  RotateCcw,
+  AlertTriangle,
+  AlertOctagon,
+  XCircle,
+} from "lucide-react";
 
 const BEAN_THUMBNAILS: Record<string, string> = {
   BARBUNYA: "/beans/barbunya.png",
@@ -22,16 +33,6 @@ const BEAN_THUMBNAILS: Record<string, string> = {
   HOROZ: "/beans/horoz.png",
   SEKER: "/beans/seker.png",
   SIRA: "/beans/sira.png",
-};
-
-const BEAN_EMOJIS: Record<string, string> = {
-  BARBUNYA: "🫘",
-  BOMBAY: "⚪",
-  CALI: "🥬",
-  DERMASON: "🧆",
-  HOROZ: "🐓",
-  SEKER: "🍬",
-  SIRA: "🌾",
 };
 
 const RAW_KEYS = Object.keys(RAW_FEATURE_LABELS);
@@ -162,8 +163,9 @@ export default function PredictionForm() {
       <div className="glass-card" style={{ marginBottom: "0.5rem", padding: "1.5rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--fg)" }}>
-              📷 Upload Bean Image (OpenCV Auto Extraction)
+            <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "var(--fg)", display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <Camera className="w-5 h-5 text-blue-500" />
+              Upload Bean Image (OpenCV Auto Extraction)
             </h3>
             <p style={{ margin: "0.25rem 0 0 0", fontSize: "0.85rem", color: "var(--gray-500)" }}>
               Upload a bean photo to automatically measure pixel contours, calculate 16 shape features, and classify!
@@ -188,7 +190,7 @@ export default function PredictionForm() {
               transition: "all 0.2s ease"
             }}
           >
-            <span style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🖼️</span>
+            <UploadCloud className="w-8 h-8 text-blue-500" style={{ marginBottom: "0.5rem" }} />
             <span style={{ fontWeight: 600, fontSize: "0.95rem", color: "var(--fg)" }}>Click or Drag Bean Photo Here</span>
             <span style={{ fontSize: "0.8rem", color: "var(--gray-500)", marginTop: "0.25rem" }}>Supports JPG, PNG, WEBP</span>
             <input
@@ -210,7 +212,10 @@ export default function PredictionForm() {
       {/* Sample Bean Selector Chips */}
       <div className="sample-selector-box">
         <div className="sample-selector-title">
-          <label>🧪 Quick Test · Select Bean Variety Preset</label>
+          <label style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+            <FlaskConical className="w-4 h-4 text-emerald-500" />
+            Quick Test · Select Bean Variety Preset
+          </label>
           {selectedSample && (
             <span className="field-hint-badge">
               Loaded: <strong>{selectedSample}</strong>
@@ -232,7 +237,7 @@ export default function PredictionForm() {
                   style={{ width: "20px", height: "20px", borderRadius: "50%", objectFit: "cover" }}
                 />
               ) : (
-                <span>{BEAN_EMOJIS[cls] || "🫘"}</span>
+                <Sparkles className="w-4 h-4 text-emerald-500" />
               )}
               <span>{cls}</span>
             </button>
@@ -243,15 +248,16 @@ export default function PredictionForm() {
       {/* Metadata error callout */}
       {metaError && (
         <div className="error-callout">
-          <span>⚠️</span>
+          <AlertTriangle className="w-5 h-5 text-rose-500" />
           <div>{metaError}</div>
         </div>
       )}
 
       {/* Main Form for 6 Basic Raw Measurements */}
       <form onSubmit={handleSubmit} className="glass-card">
-        <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "1.25rem", color: "var(--fg)" }}>
-          📐 Enter 6 Basic Raw Image Measurements
+        <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "1.25rem", color: "var(--fg)", display: "flex", alignItems: "center", gap: "0.4rem" }}>
+          <Ruler className="w-5 h-5 text-blue-500" />
+          Enter 6 Basic Raw Image Measurements
         </h3>
 
         <div className="form-grid">
@@ -311,7 +317,11 @@ export default function PredictionForm() {
                       gap: "0.25rem",
                     }}
                   >
-                    <span>{isNegative ? "🚫" : "⚠️"}</span>
+                    {isNegative ? (
+                      <AlertOctagon className="w-3.5 h-3.5 text-rose-600 inline" />
+                    ) : (
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-500 inline" />
+                    )}
                     <span>{warn.message}</span>
                   </div>
                 )}
@@ -333,17 +343,23 @@ export default function PredictionForm() {
               color: "#92400e",
               fontSize: "0.85rem",
               lineHeight: "1.4",
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "0.5rem"
             }}
           >
-            <strong>⚠️ Out-of-Range Parameter Alert:</strong>
-            <p style={{ margin: "0.25rem 0 0 0" }}>
-              One or more parameter values are negative or outside the trained model bounds. The model will still compute a prediction, but <strong>results may be wrong or misleading</strong>.
-            </p>
+            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" style={{ marginTop: "2px" }} />
+            <div>
+              <strong>Out-of-Range Parameter Alert:</strong>
+              <p style={{ margin: "0.25rem 0 0 0" }}>
+                One or more parameter values are negative or outside the trained model bounds. The model will still compute a prediction, but <strong>results may be wrong or misleading</strong>.
+              </p>
+            </div>
           </div>
         )}
 
         <div className="form-actions">
-          <button type="submit" disabled={loading} className="submit-btn">
+          <button type="submit" disabled={loading} className="submit-btn" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
             {loading ? (
               <>
                 <span className="spinner" />
@@ -351,7 +367,8 @@ export default function PredictionForm() {
               </>
             ) : (
               <>
-                <span>✨ Classify Bean Variety</span>
+                <Sparkles className="w-4 h-4 text-white" />
+                <span>Classify Bean Variety</span>
               </>
             )}
           </button>
@@ -361,8 +378,10 @@ export default function PredictionForm() {
             onClick={resetToDefaults}
             className="secondary-btn"
             disabled={loading}
+            style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}
           >
-            🔄 Reset Inputs
+            <RotateCcw className="w-4 h-4 text-gray-500" />
+            <span>Reset Inputs</span>
           </button>
         </div>
       </form>
@@ -370,7 +389,7 @@ export default function PredictionForm() {
       {/* Error Callout */}
       {error && (
         <div className="error-callout" style={{ marginTop: "1.5rem" }}>
-          <span>❌</span>
+          <XCircle className="w-5 h-5 text-rose-500" />
           <div>
             <strong>Prediction Failed:</strong> {error}
           </div>
@@ -382,3 +401,4 @@ export default function PredictionForm() {
     </div>
   );
 }
+

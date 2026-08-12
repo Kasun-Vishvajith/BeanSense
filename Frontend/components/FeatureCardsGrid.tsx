@@ -1,6 +1,27 @@
 "use client";
 
 import { useState } from "react";
+import katex from "katex";
+import {
+  Ruler,
+  Calculator,
+  CheckCircle2,
+  XCircle,
+  Microscope,
+  AlertTriangle,
+} from "lucide-react";
+
+function LatexMath({ formula }: { formula: string }) {
+  try {
+    const html = katex.renderToString(formula, {
+      throwOnError: false,
+      displayMode: true,
+    });
+    return <div dangerouslySetInnerHTML={{ __html: html }} className="katex-rendered-math" />;
+  } catch {
+    return <code>{formula}</code>;
+  }
+}
 
 export interface MorphFeature {
   id: string;
@@ -183,11 +204,11 @@ export const MORPH_FEATURES: MorphFeature[] = [
     name: "ShapeFactor3",
     category: "derived",
     deployed: false,
-    vifReason: "VIF > 10 (Highly collinear with ShapeFactor4 and AspectRatio)",
-    latexFormula: "SF_3 = \\frac{A}{\\frac{\\pi}{4} \\cdot L_{\\text{major}} \\cdot L_{\\text{minor}}}",
-    plainFormula: "Bean Area / Equivalent Ellipse Area",
-    description: "Ratio of bean area to the theoretical area of an ellipse formed by its major and minor axes.",
-    cvExplanation: "Measures boundary agreement with an ideal ellipse. Redundant with ShapeFactor4.",
+    vifReason: "VIF > 10 (Direct square of Compactness: Area / (pi * (MajorAxis/2)^2))",
+    latexFormula: "SF_3 = \\frac{A}{\\pi (L/2)^2} = \\frac{4A}{\\pi L^2}",
+    plainFormula: "SF3 = Area / (pi * (Major/2)^2)",
+    description: "Ratio of bean area to the area of a circle with diameter equal to MajorAxisLength.",
+    cvExplanation: "Measures area fraction occupied within the major axis bounding circle.",
     imagePath: "/features/feature_ShapeFactor3.svg",
   },
   {
@@ -195,10 +216,10 @@ export const MORPH_FEATURES: MorphFeature[] = [
     name: "ShapeFactor4",
     category: "derived",
     deployed: true,
-    latexFormula: "SF_4 = \\frac{A}{L_{\\text{major}} \\cdot L_{\\text{minor}}}",
-    plainFormula: "Bean Area / (MajorAxis × MinorAxis)",
-    description: "Rectangle fill index comparing actual bean area to the rectangle defined by its major and minor axes.",
-    cvExplanation: "Deployed feature. Measures rectangular fill ratio independent of bounding box orientation angles.",
+    latexFormula: "SF_4 = \\frac{A}{\\pi \\cdot \\frac{L}{2} \\cdot \\frac{l}{2}} = \\frac{4A}{\\pi L l}",
+    plainFormula: "SF4 = Area / (pi * (Major/2) * (Minor/2))",
+    description: "Ratio of bean area to the area of an ellipse formed by MajorAxisLength and MinorAxisLength.",
+    cvExplanation: "Quantifies how accurately the bean silhouette matches an ideal ellipse shape.",
     imagePath: "/features/feature_ShapeFactor4.svg",
   },
 ];
@@ -255,13 +276,15 @@ export default function FeatureCardsGrid() {
           className={`filter-btn ${statusFilter === "deployed" ? "active" : ""}`}
           onClick={() => setStatusFilter("deployed")}
         >
-          ✅ Deployed Features (7)
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 inline mr-1" />
+          Deployed Features (7)
         </button>
         <button
           className={`filter-btn ${statusFilter === "dropped" ? "active" : ""}`}
           onClick={() => setStatusFilter("dropped")}
         >
-          ❌ Dropped (VIF &gt; 10) (9)
+          <XCircle className="w-3.5 h-3.5 text-rose-600 inline mr-1" />
+          Dropped (VIF &gt; 10) (9)
         </button>
       </div>
 
@@ -275,10 +298,22 @@ export default function FeatureCardsGrid() {
               borderColor: f.deployed ? "var(--secondary)" : "var(--gray-200)",
             }}
           >
-            {/* Real Generated Feature Image Card Header (identical layout to bean variety cards) */}
+            {/* Pure Visual Feature Graphic Card Header */}
             <div className="bean-card-img-wrapper" style={{ height: "180px" }}>
               <img src={f.imagePath} alt={f.name} className="bean-card-img" />
-              <span className="bean-img-overlay-tag">{f.plainFormula}</span>
+              <span className="bean-img-overlay-tag" style={{ textTransform: "capitalize", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                {f.category === "primary" ? (
+                  <>
+                    <Ruler className="w-3 h-3 text-blue-400" />
+                    Primary
+                  </>
+                ) : (
+                  <>
+                    <Calculator className="w-3 h-3 text-cyan-400" />
+                    Derived
+                  </>
+                )}
+              </span>
             </div>
 
             {/* Content Body */}
@@ -288,9 +323,15 @@ export default function FeatureCardsGrid() {
                   {f.name}
                 </span>
                 {f.deployed ? (
-                  <span className="status-badge used">✅ Deployed</span>
+                  <span className="status-badge used" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    Deployed
+                  </span>
                 ) : (
-                  <span className="status-badge dropped">❌ Dropped</span>
+                  <span className="status-badge dropped" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                    <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                    Dropped
+                  </span>
                 )}
               </div>
 
@@ -301,9 +342,22 @@ export default function FeatureCardsGrid() {
                   textTransform: "uppercase",
                   letterSpacing: "0.05em",
                   color: f.category === "primary" ? "var(--primary)" : "var(--cyan)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.3rem"
                 }}
               >
-                {f.category === "primary" ? "📐 Primary Raw Measurement" : "🧮 Derived Geometric Feature"}
+                {f.category === "primary" ? (
+                  <>
+                    <Ruler className="w-3.5 h-3.5 text-blue-500" />
+                    Primary Raw Measurement
+                  </>
+                ) : (
+                  <>
+                    <Calculator className="w-3.5 h-3.5 text-cyan-500" />
+                    Derived Geometric Feature
+                  </>
+                )}
               </span>
 
               {/* LaTeX Mathematical Formula Box */}
@@ -320,17 +374,20 @@ export default function FeatureCardsGrid() {
                 }}
               >
                 <div style={{ fontSize: "0.7rem", color: "var(--gray-500)", textTransform: "uppercase", fontWeight: 700, marginBottom: "0.2rem" }}>
-                  LaTeX Formula
+                  Mathematical Definition
                 </div>
-                <code>{f.latexFormula}</code>
+                <LatexMath formula={f.latexFormula} />
               </div>
 
               <p className="bean-desc-text" style={{ fontSize: "0.88rem" }}>
                 {f.description}
               </p>
 
-              <div className="bean-culinary-box" style={{ fontSize: "0.82rem" }}>
-                <strong>🔬 Computer Vision Context:</strong> {f.cvExplanation}
+              <div className="bean-culinary-box" style={{ fontSize: "0.82rem", display: "flex", alignItems: "flex-start", gap: "0.4rem" }}>
+                <Microscope className="w-4 h-4 text-indigo-500 flex-shrink-0" style={{ marginTop: "2px" }} />
+                <div>
+                  <strong>Computer Vision Context:</strong> {f.cvExplanation}
+                </div>
               </div>
 
               {!f.deployed && f.vifReason && (
@@ -342,9 +399,13 @@ export default function FeatureCardsGrid() {
                     color: "var(--rose)",
                     borderRadius: "6px",
                     fontWeight: 600,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.35rem"
                   }}
                 >
-                  ⚠️ <strong>Collinearity Reason:</strong> {f.vifReason}
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
+                  <span>{f.vifReason}</span>
                 </div>
               )}
             </div>

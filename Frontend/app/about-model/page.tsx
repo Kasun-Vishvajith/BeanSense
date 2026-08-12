@@ -1,3 +1,20 @@
+import {
+  Brain,
+  ClipboardList,
+  BarChart3,
+  Settings,
+  Lightbulb,
+  Award,
+  CheckCircle2,
+  Trophy,
+  Filter,
+  TrendingDown,
+  Microscope,
+  Scale,
+  Target,
+  Rocket,
+} from "lucide-react";
+
 export const metadata = {
   title: "About the Model | BeanSense",
   description:
@@ -7,43 +24,43 @@ export const metadata = {
 const PIPELINE_STEPS = [
   {
     step: 1,
-    emoji: "🧹",
+    icon: <Filter className="w-5 h-5 text-blue-500" />,
     title: "Data Cleaning & Split",
     desc: "Duplicates removed (13,611 → 13,543). IQR outlier checks performed. Stratified 80/20 train/test split (10,834 train / 2,709 test).",
   },
   {
     step: 2,
-    emoji: "📉",
+    icon: <TrendingDown className="w-5 h-5 text-rose-500" />,
     title: "Multicollinearity Reduction (VIF)",
     desc: "Variance Inflation Factor (VIF) filtering eliminated 9 redundant features (VIF > 10), retaining 7 uncorrelated morphological inputs.",
   },
   {
     step: 3,
-    emoji: "🔬",
+    icon: <Microscope className="w-5 h-5 text-emerald-500" />,
     title: "Unsupervised Clustering",
     desc: "Features were standardized and projected via PCA into K-Means (K=3) to extract a coarse shape-family cluster label (0/1/2).",
   },
   {
     step: 4,
-    emoji: "⚖️",
+    icon: <Scale className="w-5 h-5 text-indigo-500" />,
     title: "Algorithm Benchmarking",
     desc: "Evaluated 8 distinct ML algorithms: Logistic Regression, Random Forest, Extra Trees, XGBoost, LightGBM, CatBoost, SVM, and MLP.",
   },
   {
     step: 5,
-    emoji: "🎯",
+    icon: <Target className="w-5 h-5 text-amber-500" />,
     title: "Bayesian Optuna Tuning",
     desc: "Hyperparameters for all candidate models were systematically tuned across 30 Optuna trials using 3-fold cross-validation.",
   },
   {
     step: 6,
-    emoji: "🏆",
+    icon: <Trophy className="w-5 h-5 text-amber-500" />,
     title: "Winner Selection: MLP Neural Net",
     desc: "Multi-Layer Perceptron (MLP) achieved the highest F1-Macro & accuracy scores, outperforming tree ensembles and kernel methods.",
   },
   {
     step: 7,
-    emoji: "🚀",
+    icon: <Rocket className="w-5 h-5 text-purple-500" />,
     title: "Deployment Retraining",
     desc: "Retrained clustering and MLP on the 7 selected features only, reducing user input requirements from 16 to 7.",
   },
@@ -64,7 +81,10 @@ export default function AboutModelPage() {
   return (
     <div className="page about-model-page">
       <div className="page-header">
-        <h1>🧠 Model Architecture & Methodology</h1>
+        <h1 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
+          <Brain className="w-8 h-8 text-emerald-500" />
+          Model Architecture & Methodology
+        </h1>
         <p>
           Inside the cluster-aware MLP neural network: feature selection, Optuna tuning, and performance metrics
         </p>
@@ -73,7 +93,10 @@ export default function AboutModelPage() {
       {/* Pipeline Steps Timeline */}
       <section style={{ marginBottom: "3rem" }}>
         <div className="section-header" style={{ marginTop: 0 }}>
-          <h2>📋 7-Step ML Pipeline</h2>
+          <h2>
+            <ClipboardList className="w-6 h-6 text-blue-500 inline mr-2" />
+            7-Step ML Pipeline
+          </h2>
           <p>From raw data extractions to production deployment</p>
         </div>
 
@@ -82,7 +105,10 @@ export default function AboutModelPage() {
             <div key={s.step} className="pipeline-step">
               <div className="step-num-node">{s.step}</div>
               <div className="step-content">
-                <h3>{s.emoji} {s.title}</h3>
+                <h3 style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                  {s.icon}
+                  {s.title}
+                </h3>
                 <p>{s.desc}</p>
               </div>
             </div>
@@ -93,7 +119,10 @@ export default function AboutModelPage() {
       {/* Model Performance Table */}
       <section style={{ marginBottom: "3rem" }}>
         <div className="section-header">
-          <h2>📊 Model Performance Comparison</h2>
+          <h2>
+            <BarChart3 className="w-6 h-6 text-indigo-500 inline mr-2" />
+            Model Performance Comparison
+          </h2>
           <p>Evaluating trade-offs between 16-feature and deployed 7-feature models</p>
         </div>
 
@@ -117,7 +146,10 @@ export default function AboutModelPage() {
                 </tr>
                 <tr className="highlighted">
                   <td>
-                    <strong>Deployed Model (7-feature clustering) ✅</strong>
+                    <strong style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                      Deployed Model (7-feature clustering)
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    </strong>
                   </td>
                   <td>
                     <strong>92.32%</strong>
@@ -141,7 +173,10 @@ export default function AboutModelPage() {
       {/* Hyperparameters Grid */}
       <section style={{ marginBottom: "3rem" }}>
         <div className="section-header">
-          <h2>⚙️ Optuna Tuned Hyperparameters</h2>
+          <h2>
+            <Settings className="w-6 h-6 text-indigo-500 inline mr-2" />
+            Optuna Tuned Hyperparameters
+          </h2>
           <p>Optimal configuration derived via Bayesian search</p>
         </div>
 
@@ -183,12 +218,15 @@ export default function AboutModelPage() {
       {/* Cluster Feature Explanation Callout */}
       <section style={{ marginBottom: "3rem" }}>
         <div className="section-header">
-          <h2>💡 Understanding the Cluster Feature</h2>
+          <h2>
+            <Lightbulb className="w-6 h-6 text-amber-500 inline mr-2" />
+            Understanding the Cluster Feature
+          </h2>
           <p>Internal unsupervised grouping mechanism</p>
         </div>
 
         <div className="cluster-card" style={{ padding: "1.75rem", alignItems: "flex-start" }}>
-          <span className="cluster-icon" style={{ fontSize: "2rem" }}>💡</span>
+          <Lightbulb className="w-8 h-8 text-amber-500 flex-shrink-0" />
           <div className="cluster-text">
             <h3 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: "0.5rem", color: "var(--fg)" }}>
               Transparent Feature Augmentation
@@ -216,7 +254,10 @@ export default function AboutModelPage() {
       {/* Algorithms Benchmark Table */}
       <section>
         <div className="section-header">
-          <h2>🏅 Evaluated ML Algorithms</h2>
+          <h2>
+            <Award className="w-6 h-6 text-amber-500 inline mr-2" />
+            Evaluated ML Algorithms
+          </h2>
           <p>Model benchmarks performed during initial model exploration</p>
         </div>
 
@@ -241,7 +282,10 @@ export default function AboutModelPage() {
                     <td style={{ color: "var(--gray-500)" }}>{algo.type}</td>
                     <td>
                       {algo.winner ? (
-                        <span className="status-badge used">🏆 Selected Winner</span>
+                        <span className="status-badge used" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                          <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                          Selected Winner
+                        </span>
                       ) : (
                         <span className="tech-badge">Evaluated</span>
                       )}
@@ -256,3 +300,4 @@ export default function AboutModelPage() {
     </div>
   );
 }
+

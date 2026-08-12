@@ -1,4 +1,14 @@
 import { PredictResponse, BEAN_DESCRIPTIONS } from "@/lib/api";
+import {
+  Target,
+  BarChart3,
+  FileSpreadsheet,
+  Sparkles,
+  Ruler,
+  Calculator,
+  Lightbulb,
+  AlertTriangle,
+} from "lucide-react";
 
 const BEAN_IMAGES: Record<string, string> = {
   BARBUNYA: "/beans/barbunya.png",
@@ -47,8 +57,8 @@ export default function PredictionResult({ result }: PredictionResultProps) {
         )}
 
         <div className="predicted-variety">{result.predicted_class}</div>
-        <div className="confidence-badge">
-          <span>🎯</span>
+        <div className="confidence-badge" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+          <Target className="w-4 h-4 text-emerald-500" />
           <span>{topPercentage}% Confidence</span>
         </div>
         <p className="bean-desc">
@@ -58,7 +68,10 @@ export default function PredictionResult({ result }: PredictionResultProps) {
 
       {/* Probability Distribution Cards */}
       <div className="glass-card probabilities-card">
-        <h4>📊 Class Confidence Probabilities</h4>
+        <h4 style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+          <BarChart3 className="w-5 h-5 text-blue-500" />
+          Class Confidence Probabilities
+        </h4>
         <div className="confidence-bars">
           {sortedProbs.map(([className, prob]) => {
             const isWinner = className === result.predicted_class;
@@ -91,8 +104,9 @@ export default function PredictionResult({ result }: PredictionResultProps) {
       {result.all_features && Object.keys(result.all_features).length > 0 && (
         <div className="glass-card table-card" style={{ marginTop: "0.5rem", padding: "1.5rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-            <h4 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700 }}>
-              📋 All 17 Computed Variables (16 Features + Cluster ID)
+            <h4 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <FileSpreadsheet className="w-5 h-5 text-blue-500" />
+              All 17 Computed Variables (16 Features + Cluster ID)
             </h4>
             <span className="field-hint-badge" style={{ background: "var(--secondary-light)", color: "var(--secondary)" }}>
               K-Means Cluster: Cluster {result.cluster}
@@ -127,16 +141,19 @@ export default function PredictionResult({ result }: PredictionResultProps) {
                       </td>
                       <td>
                         {isCluster ? (
-                          <span className="status-badge" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
-                            🔮 K-Means Cluster Label
+                          <span className="status-badge" style={{ background: "var(--primary-light)", color: "var(--primary)", display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                            <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+                            K-Means Cluster Label
                           </span>
                         ) : isPrimary ? (
-                          <span className="status-badge used">
-                            📐 Primary Raw Measurement
+                          <span className="status-badge used" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                            <Ruler className="w-3.5 h-3.5 text-emerald-600" />
+                            Primary Raw Measurement
                           </span>
                         ) : (
-                          <span className="status-badge" style={{ background: "var(--bg-muted)", color: "var(--gray-500)" }}>
-                            🧮 Derived Geometric Feature
+                          <span className="status-badge" style={{ background: "var(--bg-muted)", color: "var(--gray-500)", display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                            <Calculator className="w-3.5 h-3.5 text-cyan-600" />
+                            Derived Geometric Feature
                           </span>
                         )}
                       </td>
@@ -151,7 +168,7 @@ export default function PredictionResult({ result }: PredictionResultProps) {
 
       {/* Internal Cluster Feature Note */}
       <div className="cluster-card" style={{ marginTop: "0.5rem" }}>
-        <span className="cluster-icon">💡</span>
+        <Lightbulb className="w-6 h-6 text-amber-500 flex-shrink-0" />
         <div className="cluster-text">
           <p>
             <strong>Internal 16-Feature Cluster ID:</strong> Cluster {result.cluster}
@@ -177,7 +194,7 @@ export default function PredictionResult({ result }: PredictionResultProps) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#9f1239", fontSize: "1.05rem", fontWeight: 700 }}>
-            <span>⚠️</span>
+            <AlertTriangle className="w-5 h-5 text-rose-600" />
             <span>Out-of-Range Parameter Warning</span>
           </div>
           <p style={{ margin: "0.4rem 0 0.6rem 0", color: "#be123c", fontSize: "0.9rem", fontWeight: 600 }}>

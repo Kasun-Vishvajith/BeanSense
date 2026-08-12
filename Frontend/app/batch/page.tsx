@@ -2,6 +2,17 @@
 
 import { useState } from "react";
 import { downloadBatchCSV, downloadBatchCSVFromData, RAW_FEATURE_LABELS } from "@/lib/api";
+import {
+  Package,
+  Image as ImageIcon,
+  BarChart3,
+  FileText,
+  Download,
+  CheckCircle2,
+  XCircle,
+  Edit3,
+  Link2,
+} from "lucide-react";
 
 const REQUIRED_RAW_KEYS = Object.keys(RAW_FEATURE_LABELS);
 
@@ -157,7 +168,10 @@ export default function BatchProcessingPage() {
   return (
     <div className="page batch-page">
       <div className="page-header">
-        <h1>📦 Bulk Batch Processing & CSV Export</h1>
+        <h1 style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
+          <Package className="w-8 h-8 text-blue-500" />
+          Bulk Batch Processing & CSV Export
+        </h1>
         <p>
           Process bulk bean photos or existing CSV dataset files to auto-calculate features, 
           16-KMeans cluster IDs, and predicted variety labels.
@@ -180,10 +194,15 @@ export default function BatchProcessingPage() {
             cursor: "pointer",
             transition: "all 0.2s ease",
             fontFamily: "var(--font-family)",
-            fontSize: "0.95rem"
+            fontSize: "0.95rem",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "0.4rem"
           }}
         >
-          🖼️ Bulk Image Processing
+          <ImageIcon className="w-5 h-5" />
+          <span>Bulk Image Processing</span>
         </button>
 
         <button
@@ -200,10 +219,15 @@ export default function BatchProcessingPage() {
             cursor: "pointer",
             transition: "all 0.2s ease",
             fontFamily: "var(--font-family)",
-            fontSize: "0.95rem"
+            fontSize: "0.95rem",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "0.4rem"
           }}
         >
-          📊 Upload Existing CSV Dataset
+          <BarChart3 className="w-5 h-5" />
+          <span>Upload Existing CSV Dataset</span>
         </button>
       </div>
 
@@ -234,8 +258,9 @@ export default function BatchProcessingPage() {
         {/* ── TAB 1: BULK IMAGE UPLOAD ────────────────────────────────────── */}
         {activeTab === "image" && (
           <div>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.5rem" }}>
-              📁 Upload Multiple Bean Images
+            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <Package className="w-5 h-5 text-blue-500" />
+              Upload Multiple Bean Images
             </h3>
             <p style={{ color: "var(--gray-500)", fontSize: "0.88rem", marginBottom: "1.25rem" }}>
               Upload dry bean photos (JPG, PNG, WEBP). OpenCV will extract pixel contours, calculate all 16 morphological features, assign 16-KMeans cluster IDs, and export a CSV.
@@ -256,7 +281,7 @@ export default function BatchProcessingPage() {
                   transition: "all 0.2s ease"
                 }}
               >
-                <span style={{ fontSize: "2.5rem", marginBottom: "0.5rem" }}>📦</span>
+                <Package className="w-10 h-10 text-blue-500" style={{ marginBottom: "0.5rem" }} />
                 <span style={{ fontWeight: 700, fontSize: "1.05rem", color: "var(--fg)" }}>
                   {selectedImageFiles.length > 0 ? `${selectedImageFiles.length} Image Files Selected` : "Click or Drag Bulk Bean Photos"}
                 </span>
@@ -294,7 +319,7 @@ export default function BatchProcessingPage() {
               onClick={handleDownloadImageBatchCSV}
               disabled={loading || selectedImageFiles.length === 0}
               className="submit-btn"
-              style={{ width: "100%" }}
+              style={{ width: "100%", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.4rem" }}
             >
               {loading ? (
                 <>
@@ -302,7 +327,10 @@ export default function BatchProcessingPage() {
                   <span>Processing Images & Generating CSV...</span>
                 </>
               ) : (
-                <span>📥 Extract Features & Download CSV Report</span>
+                <>
+                  <Download className="w-5 h-5 text-white" />
+                  <span>Extract Features & Download CSV Report</span>
+                </>
               )}
             </button>
           </div>
@@ -311,8 +339,9 @@ export default function BatchProcessingPage() {
         {/* ── TAB 2: BULK CSV DATA UPLOAD ─────────────────────────────────── */}
         {activeTab === "csv" && (
           <div>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.5rem" }}>
-              📊 Upload Dataset CSV File
+            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <FileText className="w-5 h-5 text-blue-500" />
+              Upload Dataset CSV File
             </h3>
             <p style={{ color: "var(--gray-500)", fontSize: "0.88rem", marginBottom: "1.25rem" }}>
               Upload an existing CSV file of bean measurements. The model will add a `PredictedClass` column (and `Cluster` column if enabled) for every row!
@@ -333,7 +362,7 @@ export default function BatchProcessingPage() {
                   transition: "all 0.2s ease"
                 }}
               >
-                <span style={{ fontSize: "2.5rem", marginBottom: "0.5rem" }}>📄</span>
+                <FileText className="w-10 h-10 text-blue-500" style={{ marginBottom: "0.5rem" }} />
                 <span style={{ fontWeight: 700, fontSize: "1.05rem", color: "var(--fg)" }}>
                   {selectedCsvFile ? selectedCsvFile.name : "Click or Drag CSV File Here"}
                 </span>
@@ -372,10 +401,14 @@ export default function BatchProcessingPage() {
                       borderRadius: "6px",
                       fontSize: "0.8rem",
                       fontWeight: 600,
-                      cursor: "pointer"
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.3rem"
                     }}
                   >
-                    ✏️ Edit Column Mapping
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Edit Column Mapping</span>
                   </button>
                 </div>
 
@@ -406,7 +439,7 @@ export default function BatchProcessingPage() {
               onClick={handleDownloadCsvBatch}
               disabled={loading || !selectedCsvFile}
               className="submit-btn"
-              style={{ width: "100%" }}
+              style={{ width: "100%", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.4rem" }}
             >
               {loading ? (
                 <>
@@ -414,7 +447,10 @@ export default function BatchProcessingPage() {
                   <span>Classifying Dataset & Generating CSV...</span>
                 </>
               ) : (
-                <span>📥 Classify CSV & Download Output</span>
+                <>
+                  <Download className="w-5 h-5 text-white" />
+                  <span>Classify CSV & Download Output</span>
+                </>
               )}
             </button>
           </div>
@@ -423,7 +459,7 @@ export default function BatchProcessingPage() {
         {/* Error / Success Callouts */}
         {error && (
           <div className="error-callout" style={{ marginTop: "1.5rem" }}>
-            <span>❌</span>
+            <XCircle className="w-5 h-5 text-rose-500" />
             <div>{error}</div>
           </div>
         )}
@@ -437,10 +473,14 @@ export default function BatchProcessingPage() {
               borderRadius: "8px", 
               marginTop: "1.5rem",
               fontSize: "0.9rem",
-              fontWeight: 600
+              fontWeight: 600,
+              display: "flex",
+              alignItems: "center",
+              gap: "0.4rem"
             }}
           >
-            ✅ {successMsg}
+            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+            <span>{successMsg}</span>
           </div>
         )}
       </div>
@@ -473,8 +513,9 @@ export default function BatchProcessingPage() {
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 700 }}>
-                🔗 Map CSV Columns to Model Inputs
+              <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <Link2 className="w-5 h-5 text-blue-500" />
+                Map CSV Columns to Model Inputs
               </h3>
               <button
                 type="button"
@@ -531,9 +572,10 @@ export default function BatchProcessingPage() {
                 type="button"
                 className="submit-btn"
                 onClick={() => setShowMappingModal(false)}
-                style={{ padding: "0.65rem 1.5rem", fontSize: "0.9rem" }}
+                style={{ padding: "0.65rem 1.5rem", fontSize: "0.9rem", display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
               >
-                ✅ Confirm Mapping & Close
+                <CheckCircle2 className="w-4 h-4 text-white" />
+                <span>Confirm Mapping & Close</span>
               </button>
             </div>
           </div>
@@ -542,3 +584,4 @@ export default function BatchProcessingPage() {
     </div>
   );
 }
+

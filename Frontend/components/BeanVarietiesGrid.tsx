@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { CookingPot, Sparkles } from "lucide-react";
 
 export interface BeanVariety {
   name: string;
-  emoji: string;
   tag: string;
   sizeCategory: "large" | "medium" | "small";
   image: string;
@@ -21,7 +21,6 @@ export interface BeanVariety {
 export const VARIETIES: BeanVariety[] = [
   {
     name: "BARBUNYA",
-    emoji: "🫘",
     tag: "Large & Speckled",
     sizeCategory: "large",
     image: "/beans/barbunya.png",
@@ -36,7 +35,6 @@ export const VARIETIES: BeanVariety[] = [
   },
   {
     name: "BOMBAY",
-    emoji: "⚪",
     tag: "Extra Large & Plump",
     sizeCategory: "large",
     image: "/beans/bombay.png",
@@ -51,7 +49,6 @@ export const VARIETIES: BeanVariety[] = [
   },
   {
     name: "CALI",
-    emoji: "🥬",
     tag: "Large & Elongated",
     sizeCategory: "large",
     image: "/beans/cali.png",
@@ -66,7 +63,6 @@ export const VARIETIES: BeanVariety[] = [
   },
   {
     name: "DERMASON",
-    emoji: "🧆",
     tag: "Small & Flat-Round",
     sizeCategory: "small",
     image: "/beans/dermason.png",
@@ -81,7 +77,6 @@ export const VARIETIES: BeanVariety[] = [
   },
   {
     name: "HOROZ",
-    emoji: "🐓",
     tag: "Medium & Curved",
     sizeCategory: "medium",
     image: "/beans/horoz.png",
@@ -96,7 +91,6 @@ export const VARIETIES: BeanVariety[] = [
   },
   {
     name: "SEKER",
-    emoji: "🍬",
     tag: "Small & Spherical",
     sizeCategory: "small",
     image: "/beans/seker.png",
@@ -111,7 +105,6 @@ export const VARIETIES: BeanVariety[] = [
   },
   {
     name: "SIRA",
-    emoji: "🌾",
     tag: "Medium & Versatile",
     sizeCategory: "medium",
     image: "/beans/sira.png",
@@ -175,8 +168,9 @@ export default function BeanVarietiesGrid() {
 
             <div className="bean-card-body">
               <div className="bean-card-header">
-                <span className="bean-name">
-                  <span>{v.emoji}</span> {v.name}
+                <span className="bean-name" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                  <Sparkles className="w-4 h-4 text-emerald-500" />
+                  {v.name}
                 </span>
                 <span className="bean-tag">{v.tag}</span>
               </div>
@@ -204,8 +198,11 @@ export default function BeanVarietiesGrid() {
                 </div>
               </div>
 
-              <div className="bean-culinary-box">
-                <strong>🍳 Primary Culinary Use:</strong> {v.culinary}
+              <div className="bean-culinary-box" style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
+                <CookingPot className="w-4 h-4 text-amber-500 flex-shrink-0" style={{ marginTop: "3px" }} />
+                <div>
+                  <strong>Primary Culinary Use:</strong> {v.culinary}
+                </div>
               </div>
             </div>
           </div>
@@ -214,3 +211,4 @@ export default function BeanVarietiesGrid() {
     </div>
   );
 }
+

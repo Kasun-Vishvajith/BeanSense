@@ -1,5 +1,20 @@
 import Link from "next/link";
 import StatCard from "@/components/StatCard";
+import {
+  Sparkles,
+  Rocket,
+  BarChart3,
+  Layers,
+  Brain,
+  Target,
+  Database,
+  Settings,
+  Ruler,
+  Microscope,
+  TrendingUp,
+  Sprout,
+  ArrowRight,
+} from "lucide-react";
 
 export default function Home() {
   return (
@@ -7,7 +22,7 @@ export default function Home() {
       {/* Hero Section */}
       <section className="hero">
         <div className="hero-pill">
-          <span>✨</span>
+          <Sparkles className="w-4 h-4 text-amber-500 inline mr-1" />
           <span>BSc Hons in Data Science · ML Final Project</span>
         </div>
 
@@ -22,41 +37,45 @@ export default function Home() {
         </p>
 
         <Link href="/predict" className="cta-button">
-          <span>🚀 Launch Predictor</span>
+          <Rocket className="w-5 h-5 text-white inline mr-2" />
+          <span>Launch Predictor</span>
         </Link>
       </section>
 
       {/* Stats Section */}
       <section>
         <div className="section-header">
-          <h2>📊 At a Glance</h2>
+          <h2>
+            <BarChart3 className="w-6 h-6 text-blue-500 inline mr-2" />
+            At a Glance
+          </h2>
           <p>Key metrics & dataset details underlying the deployed model</p>
         </div>
 
         <div className="stats-grid">
           <StatCard
-            icon="🫘"
+            icon={<Layers className="w-6 h-6 text-blue-500" />}
             label="Bean Classes"
             value="7"
             description="BARBUNYA, BOMBAY, CALI, DERMASON, HOROZ, SEKER, SIRA"
             color="blue"
           />
           <StatCard
-            icon="🧠"
+            icon={<Brain className="w-6 h-6 text-emerald-500" />}
             label="Neural Architecture"
             value="MLP"
             description="Single hidden layer (125 neurons) tuned via Optuna Bayesian search"
             color="green"
           />
           <StatCard
-            icon="🎯"
+            icon={<Target className="w-6 h-6 text-amber-500" />}
             label="Test Accuracy"
             value="92.32%"
             description="Deployed 7-feature cluster-aware model evaluation"
             color="amber"
           />
           <StatCard
-            icon="📁"
+            icon={<Database className="w-6 h-6 text-cyan-500" />}
             label="Training Size"
             value="10,834"
             description="Stratified training set from 13,543 clean samples (80/20 split)"
@@ -68,14 +87,20 @@ export default function Home() {
       {/* How It Works Section */}
       <section>
         <div className="section-header">
-          <h2>⚙️ How It Works</h2>
+          <h2>
+            <Settings className="w-6 h-6 text-indigo-500 inline mr-2" />
+            How It Works
+          </h2>
           <p>Four-step intelligent inference pipeline</p>
         </div>
 
         <div className="process-grid">
           <div className="process-card glass-card-interactive">
             <div className="step-badge">1</div>
-            <h3>📐 7 Key Measurements</h3>
+            <h3>
+              <Ruler className="w-5 h-5 text-blue-500 inline mr-1.5" />
+              7 Key Measurements
+            </h3>
             <p>
               Provide 7 uncorrelated shape metrics (eccentricity, convex area, extent, solidity, roundness, shape factors).
             </p>
@@ -83,7 +108,10 @@ export default function Home() {
 
           <div className="process-card glass-card-interactive">
             <div className="step-badge">2</div>
-            <h3>🔬 Derived Clustering</h3>
+            <h3>
+              <Microscope className="w-5 h-5 text-emerald-500 inline mr-1.5" />
+              Derived Clustering
+            </h3>
             <p>
               The backend standardizes and projects inputs via PCA to auto-derive a coarse K-Means shape family (0/1/2).
             </p>
@@ -91,7 +119,10 @@ export default function Home() {
 
           <div className="process-card glass-card-interactive">
             <div className="step-badge">3</div>
-            <h3>🧠 MLP Forward Pass</h3>
+            <h3>
+              <Brain className="w-5 h-5 text-purple-500 inline mr-1.5" />
+              MLP Forward Pass
+            </h3>
             <p>
               The 7 features + cluster code feed directly into the retrained Multi-Layer Perceptron neural network.
             </p>
@@ -99,7 +130,10 @@ export default function Home() {
 
           <div className="process-card glass-card-interactive">
             <div className="step-badge">4</div>
-            <h3>📈 Confidence Breakdown</h3>
+            <h3>
+              <TrendingUp className="w-5 h-5 text-amber-500 inline mr-1.5" />
+              Confidence Breakdown
+            </h3>
             <p>
               Receive the predicted variety along with per-class Softmax probability distributions.
             </p>
@@ -111,11 +145,15 @@ export default function Home() {
       <section style={{ marginTop: "3.5rem" }}>
         <div className="section-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <h2>🌱 Registered Bean Varieties</h2>
+            <h2>
+              <Sprout className="w-6 h-6 text-emerald-500 inline mr-2" />
+              Registered Bean Varieties
+            </h2>
             <p>Real high-resolution photographs & morphological profiles</p>
           </div>
-          <Link href="/about-beans" style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--primary)" }}>
-            Explore Full Variety Specs →
+          <Link href="/about-beans" style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--primary)", display: "flex", alignItems: "center", gap: "0.3rem" }}>
+            <span>Explore Full Variety Specs</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
