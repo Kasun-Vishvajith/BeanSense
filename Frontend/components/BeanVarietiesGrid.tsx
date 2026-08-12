@@ -6,7 +6,8 @@ import { CookingPot, Sparkles } from "lucide-react";
 export interface BeanVariety {
   name: string;
   tag: string;
-  sizeCategory: "large" | "medium" | "small";
+  clusterId: 0 | 1 | 2;
+  groupBeans: string;
   image: string;
   desc: string;
   specs: {
@@ -22,9 +23,10 @@ export const VARIETIES: BeanVariety[] = [
   {
     name: "BARBUNYA",
     tag: "Large & Speckled",
-    sizeCategory: "large",
+    clusterId: 0,
+    groupBeans: "Barbunya, Cali, Horoz",
     image: "/beans/barbunya.png",
-    desc: "A large, kidney-shaped bean characterized by its eye-catching speckled red-brown mottling over a pale cream background. Highly prized across Mediterranean and Latin American culinary traditions.",
+    desc: "A large, kidney-shaped bean characterized by its eye-catching speckled red-brown mottling over a pale cream background.",
     specs: {
       areaRange: "~60,000 – 85,000 px²",
       shape: "Elongated Kidney",
@@ -36,9 +38,10 @@ export const VARIETIES: BeanVariety[] = [
   {
     name: "BOMBAY",
     tag: "Extra Large & Plump",
-    sizeCategory: "large",
+    clusterId: 2,
+    groupBeans: "Bombay",
     image: "/beans/bombay.png",
-    desc: "The largest of all 7 varieties with an exceptionally broad, plump contour. Features a thick, durable skin, rich buttery texture, and meaty mouthfeel.",
+    desc: "The largest of all 7 varieties with an exceptionally broad, plump contour. Features a thick skin, rich buttery texture, and meaty mouthfeel.",
     specs: {
       areaRange: "~140,000 – 200,000 px²",
       shape: "Plump & Broad Oval",
@@ -50,7 +53,8 @@ export const VARIETIES: BeanVariety[] = [
   {
     name: "CALI",
     tag: "Large & Elongated",
-    sizeCategory: "large",
+    clusterId: 0,
+    groupBeans: "Barbunya, Cali, Horoz",
     image: "/beans/cali.png",
     desc: "A large white kidney bean with a distinctly smooth, elongated major axis. Known for maintaining firm structural integrity under prolonged simmer times.",
     specs: {
@@ -64,7 +68,8 @@ export const VARIETIES: BeanVariety[] = [
   {
     name: "DERMASON",
     tag: "Small & Flat-Round",
-    sizeCategory: "small",
+    clusterId: 1,
+    groupBeans: "Dermason, Seker, Sira",
     image: "/beans/dermason.png",
     desc: "A small-to-medium flat-sided white bean representing the highest commercial volume in Turkey. Extremely uniform in shape with rapid cooking properties.",
     specs: {
@@ -78,7 +83,8 @@ export const VARIETIES: BeanVariety[] = [
   {
     name: "HOROZ",
     tag: "Medium & Curved",
-    sizeCategory: "medium",
+    clusterId: 0,
+    groupBeans: "Barbunya, Cali, Horoz",
     image: "/beans/horoz.png",
     desc: "A medium-sized elongated bean featuring a distinctive crescent-like curve along its minor axis. Named 'Horoz' (rooster) due to its rooster-crest profile.",
     specs: {
@@ -92,7 +98,8 @@ export const VARIETIES: BeanVariety[] = [
   {
     name: "SEKER",
     tag: "Small & Spherical",
-    sizeCategory: "small",
+    clusterId: 1,
+    groupBeans: "Dermason, Seker, Sira",
     image: "/beans/seker.png",
     desc: "A small, near-spherical white bean named 'Şeker' (sugar) for its delicate, naturally sweet flavor profile and thin, tender outer skin.",
     specs: {
@@ -106,7 +113,8 @@ export const VARIETIES: BeanVariety[] = [
   {
     name: "SIRA",
     tag: "Medium & Versatile",
-    sizeCategory: "medium",
+    clusterId: 1,
+    groupBeans: "Dermason, Seker, Sira",
     image: "/beans/sira.png",
     desc: "A versatile medium white bean with balanced morphological dimensions. Serves as the everyday staple workhorse bean across regional home kitchens.",
     specs: {
@@ -120,40 +128,40 @@ export const VARIETIES: BeanVariety[] = [
 ];
 
 export default function BeanVarietiesGrid() {
-  const [filter, setFilter] = useState<"all" | "large" | "medium" | "small">("all");
+  const [filter, setFilter] = useState<"all" | 0 | 1 | 2>("all");
 
-  const filtered = filter === "all" ? VARIETIES : VARIETIES.filter((v) => v.sizeCategory === filter);
+  const filtered = filter === "all" ? VARIETIES : VARIETIES.filter((v) => v.clusterId === filter);
 
   return (
     <div>
-      {/* Interactive Category Filter Bar */}
+      {/* Interactive Variety Group Filter Bar */}
       <div className="bean-filter-bar">
         <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--gray-500)", marginRight: "0.5rem" }}>
-          Filter by Size Class:
+          Filter Variety Group:
         </span>
         <button
           className={`filter-btn ${filter === "all" ? "active" : ""}`}
           onClick={() => setFilter("all")}
         >
-          All Varieties (7)
+          All 7 Varieties
         </button>
         <button
-          className={`filter-btn ${filter === "large" ? "active" : ""}`}
-          onClick={() => setFilter("large")}
+          className={`filter-btn ${filter === 0 ? "active" : ""}`}
+          onClick={() => setFilter(0)}
         >
-          Large Beans (Barbunya, Bombay, Cali)
+          Barbunya, Cali, Horoz
         </button>
         <button
-          className={`filter-btn ${filter === "medium" ? "active" : ""}`}
-          onClick={() => setFilter("medium")}
+          className={`filter-btn ${filter === 1 ? "active" : ""}`}
+          onClick={() => setFilter(1)}
         >
-          Medium Beans (Horoz, Sira)
+          Dermason, Seker, Sira
         </button>
         <button
-          className={`filter-btn ${filter === "small" ? "active" : ""}`}
-          onClick={() => setFilter("small")}
+          className={`filter-btn ${filter === 2 ? "active" : ""}`}
+          onClick={() => setFilter(2)}
         >
-          Small Beans (Dermason, Seker)
+          Bombay
         </button>
       </div>
 
@@ -179,22 +187,12 @@ export default function BeanVarietiesGrid() {
 
               <div className="bean-specs-grid">
                 <div className="bean-spec-item">
-                  <span className="bean-spec-label">Pixel Area</span>
-                  <span className="bean-spec-value">{v.specs.areaRange}</span>
-                </div>
-                <div className="bean-spec-item">
                   <span className="bean-spec-label">Roundness</span>
                   <span className="bean-spec-value">{v.specs.roundness}</span>
                 </div>
                 <div className="bean-spec-item">
                   <span className="bean-spec-label">Color / Pattern</span>
                   <span className="bean-spec-value">{v.specs.colorPattern}</span>
-                </div>
-                <div className="bean-spec-item">
-                  <span className="bean-spec-label">Size Class</span>
-                  <span className="bean-spec-value" style={{ textTransform: "capitalize" }}>
-                    {v.sizeCategory}
-                  </span>
                 </div>
               </div>
 
@@ -211,4 +209,3 @@ export default function BeanVarietiesGrid() {
     </div>
   );
 }
-
