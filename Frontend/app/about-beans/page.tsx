@@ -1,35 +1,17 @@
 import BeanVarietiesGrid from "@/components/BeanVarietiesGrid";
+import FeatureCardsGrid from "@/components/FeatureCardsGrid";
 
 export const metadata = {
   title: "About Beans | BeanSense",
   description:
-    "Explore the 7 dry bean varieties, real macro images, morphological specs, and computer vision features.",
+    "Explore the 7 dry bean varieties, real macro images, 16 morphological feature tiles, vector diagrams, and LaTeX formulas.",
 };
-
-const FEATURES = [
-  { name: "Area", used: false, desc: "Total number of pixels within the bean boundary" },
-  { name: "Perimeter", used: false, desc: "Length of the bean's boundary contour in pixels" },
-  { name: "MajorAxisLength", used: false, desc: "Length of the longest line drawn through the bean" },
-  { name: "MinorAxisLength", used: false, desc: "Length of the shortest line drawn through the bean" },
-  { name: "AspectRatio", used: false, desc: "Ratio of MajorAxisLength to MinorAxisLength" },
-  { name: "Eccentricity", used: true, desc: "Measure of elongation (0 = perfect circle, 1 = line segment)" },
-  { name: "ConvexArea", used: true, desc: "Pixel count of the smallest convex polygon enclosing the bean" },
-  { name: "EquivDiameter", used: false, desc: "Diameter of a circle with the exact same area as the bean" },
-  { name: "Extent", used: true, desc: "Ratio of bean area to its bounding rectangle area" },
-  { name: "Solidity", used: true, desc: "Ratio of bean area to its convex hull area (ConvexArea)" },
-  { name: "roundness", used: true, desc: "Circularity index computed as (4π × Area) / Perimeter²" },
-  { name: "Compactness", used: false, desc: "Alternative circularity measure (EquivDiameter / MajorAxisLength)" },
-  { name: "ShapeFactor1", used: true, desc: "MajorAxisLength / Area · captures relative elongation to scale" },
-  { name: "ShapeFactor2", used: false, desc: "MinorAxisLength / Area · captures relative width to scale" },
-  { name: "ShapeFactor3", used: false, desc: "Area / (MajorAxisLength × MinorAxisLength × π/4)" },
-  { name: "ShapeFactor4", used: true, desc: "Area / (MajorAxisLength × MinorAxisLength) · rectangle fill ratio" },
-];
 
 export default function AboutBeansPage() {
   return (
     <div className="page about-beans-page">
       <div className="page-header">
-        <h1>🫘 The Dry Bean Dataset & 7 Varieties</h1>
+        <h1>🫘 The Dry Bean Dataset & 16 Features</h1>
         <p>
           13,611 high-resolution images processed into 16 computer vision morphological features across 7 registered varieties
         </p>
@@ -50,7 +32,7 @@ export default function AboutBeansPage() {
       </section>
 
       {/* 7 Bean Varieties Grid Component */}
-      <section style={{ marginBottom: "3rem" }}>
+      <section style={{ marginBottom: "3.5rem" }}>
         <div className="section-header" style={{ marginTop: 0 }}>
           <h2>🌱 The 7 Registered Bean Varieties</h2>
           <p>Real high-resolution photographs, computer vision metric ranges, and culinary profiles</p>
@@ -59,45 +41,16 @@ export default function AboutBeansPage() {
         <BeanVarietiesGrid />
       </section>
 
-      {/* Feature Matrix Table */}
+      {/* 16 Morphological Feature Cards Section */}
       <section>
         <div className="section-header">
-          <h2>📊 All 16 Original Features</h2>
+          <h2>📊 16 Computer Vision Morphological Features</h2>
           <p>
-            7 features were selected for deployment (marked ✅); 9 were dropped due to multicollinearity (VIF &gt; 10).
+            Categorized into 6 Primary Raw Measurements &amp; 10 Derived Geometric Features. 7 features were selected for deployment (marked ✅); 9 were dropped due to VIF collinearity (VIF &gt; 10).
           </p>
         </div>
 
-        <div className="glass-card table-card">
-          <div className="table-responsive">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Feature Name</th>
-                  <th>Deployment Status</th>
-                  <th>Morphological Description</th>
-                </tr>
-              </thead>
-              <tbody>
-                {FEATURES.map((f) => (
-                  <tr key={f.name} className={f.used ? "highlighted" : ""}>
-                    <td>
-                      <strong>{f.name}</strong>
-                    </td>
-                    <td>
-                      {f.used ? (
-                        <span className="status-badge used">✅ Deployed</span>
-                      ) : (
-                        <span className="status-badge dropped">❌ Dropped (VIF)</span>
-                      )}
-                    </td>
-                    <td style={{ color: "var(--gray-500)" }}>{f.desc}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <FeatureCardsGrid />
       </section>
     </div>
   );
