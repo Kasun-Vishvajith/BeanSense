@@ -1,11 +1,11 @@
 """
-BeanSense Backend — FastAPI application
+BeanSense Backend: FastAPI application
 Serves the Dry Bean MLP classifier via REST API endpoints.
 
 Endpoints:
-  POST /api/predict   — 7 feature values → predicted class + cluster + probabilities
-  GET  /api/health    — liveness check (model info, sklearn version)
-  GET  /api/metadata  — feature_metadata.json (min/max/mean/std per feature)
+  POST /api/predict   : 7 feature values → predicted class + cluster + probabilities
+  GET  /api/health    : liveness check (model info, sklearn version)
+  GET  /api/metadata  : feature_metadata.json (min/max/mean/std per feature)
 """
 
 import csv
@@ -35,7 +35,7 @@ from predict import BeanClassifier  # noqa: E402
 from image_processor import extract_raw_measurements_from_bytes  # noqa: E402
 
 # ---------------------------------------------------------------------------
-# Load once at module import time — Vercel reuses this across warm invocations
+# Load once at module import time: Vercel reuses this across warm invocations
 # ---------------------------------------------------------------------------
 BUNDLE_PATH = MODEL_DIR / "dry_bean_deployment_bundle.joblib"
 METADATA_PATH = MODEL_DIR / "feature_metadata.json"
@@ -50,7 +50,7 @@ with open(METADATA_PATH, "r") as f:
 # ---------------------------------------------------------------------------
 app = FastAPI(
     title="BeanSense API",
-    description="Dry Bean Classifier — predict bean variety from morphological measurements or images",
+    description="Dry Bean Classifier: predict bean variety from morphological measurements or images",
     version="1.0.0",
 )
 
@@ -102,7 +102,7 @@ class PredictResponse(BaseModel):
 
 @app.get("/api/health")
 def health():
-    """Liveness check — returns model metadata and sklearn version."""
+    """Liveness check: returns model metadata and sklearn version."""
     return {
         "status": "ok",
         "model": "Dry Bean MLP (7-feature, cluster-aware)",
@@ -119,34 +119,66 @@ def metadata():
     return feature_metadata
 
 
+def get_parameter_warnings(raw_features: dict, computed_features: dict | None = None) -> list[str]:
+    """
+    Checks input parameter values and computed features for negative or unrealistic values
+    outside trained model parameter bounds.
+    """
+    warnings: list[str] = []
+    
+    # Check raw input features directly
+    for feature_name, value in raw_features.items():
+        if not isinstance(value, (int, float)):
+            continue
+            
+        if value < 0:
+            warnings.append(
+                f"Warning: Input parameter '{feature_name}' ({value}) is negative/unrealistic and outside trained model parameter values. Result may be wrong or misleading."
+            )
+        elif feature_name in feature_metadata:
+            meta = feature_metadata[feature_name]
+            if value < meta["min"] or value > meta["max"]:
+                warnings.append(
+                    f"Warning: Input parameter '{feature_name}' ({value}) is outside trained model parameter values [{meta['min']:.6f}, {meta['max']:.6f}]. Result may be wrong or misleading."
+                )
+
+    # Check computed features if present
+    if computed_features:
+        for feature_name, meta in feature_metadata.items():
+            if feature_name in computed_features and feature_name not in raw_features:
+                val = computed_features[feature_name]
+                if isinstance(val, (int, float)):
+                    if val < 0:
+                        warnings.append(
+                            f"Warning: Derived feature '{feature_name}' ({val:.4f}) is negative and outside trained model parameter values. Result may be wrong or misleading."
+                        )
+                    elif val < meta["min"] or val > meta["max"]:
+                        warnings.append(
+                            f"Warning: Derived feature '{feature_name}' ({val:.6f}) is outside trained model parameter values [{meta['min']:.6f}, {meta['max']:.6f}]. Result may be wrong or misleading."
+                        )
+                        
+    return warnings
+
+
 @app.post("/api/predict", response_model=PredictResponse)
 def predict(request: PredictRequest):
     """
     Accepts 6 basic raw measurements or 7 shape factor values, derives the cluster internally,
-    and returns the predicted bean class with per-class probabilities.
+    and returns the predicted bean class with per-class probabilities along with any range warnings.
     """
     raw_features = {k: v for k, v in request.model_dump().items() if v is not None}
 
-    # Range warnings (soft — we still predict, but warn the user)
-    warnings: list[str] = []
-    for feature_name, value in raw_features.items():
-        if feature_name in feature_metadata:
-            meta = feature_metadata[feature_name]
-            if value < meta["min"] or value > meta["max"]:
-                warnings.append(
-                    f"{feature_name}={value} is outside the training data range "
-                    f"[{meta['min']:.6f}, {meta['max']:.6f}]. "
-                    f"Prediction may be less reliable."
-                )
-
     try:
         result = classifier.predict(raw_features)
+        computed_features = result.get("all_features", {})
+        warnings = get_parameter_warnings(raw_features, computed_features)
         result["warnings"] = warnings
         return result
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
+
 
 
 @app.post("/api/extract-image", response_model=PredictResponse)

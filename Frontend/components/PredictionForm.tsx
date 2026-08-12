@@ -5,6 +5,7 @@ import {
   fetchMetadata,
   fetchPrediction,
   extractImage,
+  validateFeatureValue,
   PredictRequest,
   PredictResponse,
   FeatureMetadataMap,
@@ -12,6 +13,16 @@ import {
   SAMPLE_BEANS,
 } from "@/lib/api";
 import PredictionResult from "./PredictionResult";
+
+const BEAN_THUMBNAILS: Record<string, string> = {
+  BARBUNYA: "/beans/barbunya.png",
+  BOMBAY: "/beans/bombay.png",
+  CALI: "/beans/cali.png",
+  DERMASON: "/beans/dermason.png",
+  HOROZ: "/beans/horoz.png",
+  SEKER: "/beans/seker.png",
+  SIRA: "/beans/sira.png",
+};
 
 const BEAN_EMOJIS: Record<string, string> = {
   BARBUNYA: "🫘",
@@ -138,6 +149,13 @@ export default function PredictionForm() {
     }
   };
 
+  // Collect any field warnings currently in form
+  const fieldWarnings = RAW_KEYS.map((key) => {
+    const valStr = formValues[key];
+    const warn = valStr ? validateFeatureValue(key, valStr, metadata) : null;
+    return { key, label: RAW_FEATURE_LABELS[key]?.label || key, warn };
+  }).filter((item) => item.warn !== null);
+
   return (
     <div className="predict-container">
       {/* Photo Upload Box Card */}
@@ -207,7 +225,15 @@ export default function PredictionForm() {
               className={`sample-chip ${selectedSample === cls ? "active" : ""}`}
               onClick={() => loadSample(cls)}
             >
-              <span>{BEAN_EMOJIS[cls] || "🫘"}</span>
+              {BEAN_THUMBNAILS[cls] ? (
+                <img
+                  src={BEAN_THUMBNAILS[cls]}
+                  alt={cls}
+                  style={{ width: "20px", height: "20px", borderRadius: "50%", objectFit: "cover" }}
+                />
+              ) : (
+                <span>{BEAN_EMOJIS[cls] || "🫘"}</span>
+              )}
               <span>{cls}</span>
             </button>
           ))}
@@ -232,6 +258,11 @@ export default function PredictionForm() {
           {RAW_KEYS.map((key) => {
             const info = RAW_FEATURE_LABELS[key];
             const meta = metadata?.[key];
+            const valStr = formValues[key] || "";
+            const warn = valStr ? validateFeatureValue(key, valStr, metadata) : null;
+            const isNegative = warn?.type === "negative";
+            const isOutOfRange = warn?.type === "out_of_range";
+
             return (
               <div key={key} className="form-field">
                 <div className="field-label-row">
@@ -250,16 +281,66 @@ export default function PredictionForm() {
                     type="number"
                     step="any"
                     className="input-field"
+                    style={{
+                      borderColor: isNegative
+                        ? "var(--danger, #ef4444)"
+                        : isOutOfRange
+                        ? "#f59e0b"
+                        : undefined,
+                      backgroundColor: isNegative
+                        ? "rgba(239, 68, 68, 0.05)"
+                        : isOutOfRange
+                        ? "rgba(245, 158, 11, 0.05)"
+                        : undefined,
+                    }}
                     placeholder={info.desc}
                     value={formValues[key] || ""}
                     onChange={(e) => handleChange(key, e.target.value)}
                     required
                   />
                 </div>
+                {warn && (
+                  <div
+                    style={{
+                      fontSize: "0.78rem",
+                      marginTop: "0.25rem",
+                      fontWeight: 500,
+                      color: isNegative ? "#dc2626" : "#d97706",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.25rem",
+                    }}
+                  >
+                    <span>{isNegative ? "🚫" : "⚠️"}</span>
+                    <span>{warn.message}</span>
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
+
+        {/* Aggregate Warning Banner before submission */}
+        {fieldWarnings.length > 0 && (
+          <div
+            style={{
+              margin: "1.25rem 0 0.5rem 0",
+              padding: "0.85rem 1.1rem",
+              borderRadius: "8px",
+              background: "#fffbeb",
+              border: "1px solid #fef3c7",
+              borderLeft: "4px solid #f59e0b",
+              color: "#92400e",
+              fontSize: "0.85rem",
+              lineHeight: "1.4",
+            }}
+          >
+            <strong>⚠️ Out-of-Range Parameter Alert:</strong>
+            <p style={{ margin: "0.25rem 0 0 0" }}>
+              One or more parameter values are negative or outside the trained model bounds. The model will still compute a prediction, but <strong>results may be wrong or misleading</strong>.
+            </p>
+          </div>
+        )}
 
         <div className="form-actions">
           <button type="submit" disabled={loading} className="submit-btn">

@@ -1,53 +1,10 @@
-export const metadata = {
-  title: "About Beans — BeanSense",
-  description:
-    "Learn about the Dry Bean Dataset, the 7 bean varieties, and the 16 morphological features.",
-};
+import BeanVarietiesGrid from "@/components/BeanVarietiesGrid";
 
-const VARIETIES = [
-  {
-    name: "BARBUNYA",
-    emoji: "🫘",
-    tag: "Large & Speckled",
-    desc: "A large, kidney-shaped bean with a speckled red-brown appearance. Widely popular in Mediterranean, Latin American, and Turkish culinary dishes.",
-  },
-  {
-    name: "BOMBAY",
-    emoji: "⚪",
-    tag: "Extra Large & Plump",
-    desc: "The largest variety · round, plump, and cream-colored. Known for its distinctively thick skin, rich buttery flavor, and meaty texture.",
-  },
-  {
-    name: "CALI",
-    emoji: "🥬",
-    tag: "Large & Elongated",
-    desc: "A large, elongated white bean with a smooth surface. Highly valued for remaining intact in hearty stews, soups, and cold salads.",
-  },
-  {
-    name: "DERMASON",
-    emoji: "🧆",
-    tag: "Small & Round",
-    desc: "A small, round white bean commonly used across Turkish cuisine. Represents one of the most widely cultivated commercial bean types in Turkey.",
-  },
-  {
-    name: "HOROZ",
-    emoji: "🐓",
-    tag: "Medium & Curved",
-    desc: "A medium-sized, elongated bean with a distinct curved shape. Named after its rooster-crest-like appearance ('Horoz' means rooster).",
-  },
-  {
-    name: "SEKER",
-    emoji: "🍬",
-    tag: "Small & Sweet",
-    desc: "A small, nearly spherical, light-colored bean with a mild, sweet flavor profile ('Şeker' means sugar in Turkish).",
-  },
-  {
-    name: "SIRA",
-    emoji: "🌾",
-    tag: "Medium & Versatile",
-    desc: "A medium, slightly elongated bean with moderate roundness. Exceptionally versatile in various traditional regional recipes.",
-  },
-];
+export const metadata = {
+  title: "About Beans | BeanSense",
+  description:
+    "Explore the 7 dry bean varieties, real macro images, morphological specs, and computer vision features.",
+};
 
 const FEATURES = [
   { name: "Area", used: false, desc: "Total number of pixels within the bean boundary" },
@@ -72,9 +29,9 @@ export default function AboutBeansPage() {
   return (
     <div className="page about-beans-page">
       <div className="page-header">
-        <h1>🫘 The Dry Bean Dataset</h1>
+        <h1>🫘 The Dry Bean Dataset & 7 Varieties</h1>
         <p>
-          13,611 high-resolution images processed into 16 computer vision morphological features
+          13,611 high-resolution images processed into 16 computer vision morphological features across 7 registered varieties
         </p>
       </div>
 
@@ -84,34 +41,22 @@ export default function AboutBeansPage() {
           📋 Dataset Overview
         </h2>
         <p style={{ color: "var(--gray-500)", marginBottom: "0.75rem" }}>
-          The dataset was created by registering high-resolution images of 7 registered dry bean varieties with a high-resolution camera.
-          Image processing techniques were applied to extract <strong>16 geometric morphological features</strong> describing size, shape, and boundary contours.
+          The UCI Dry Bean Dataset was created by capturing high-resolution macro imagery of 7 registered Turkish dry bean cultivars.
+          Advanced computer vision feature extraction algorithms measured <strong>16 geometric morphological features</strong> capturing precise shape, area, perimeter, and boundary contours.
         </p>
         <p style={{ color: "var(--gray-500)" }}>
-          Following standard data preparation, duplicate rows were removed (reducing 13,611 to <strong>13,543 clean samples</strong>), split 80/20 into stratified training (10,834) and testing (2,709) datasets.
+          Following strict data cleaning, duplicate records were removed (reducing 13,611 raw samples to <strong>13,543 clean samples</strong>), split 80/20 into stratified training (10,834) and testing (2,709) datasets.
         </p>
       </section>
 
-      {/* 7 Bean Varieties Grid */}
+      {/* 7 Bean Varieties Grid Component */}
       <section style={{ marginBottom: "3rem" }}>
         <div className="section-header" style={{ marginTop: 0 }}>
-          <h2>🌱 The 7 Bean Varieties</h2>
-          <p>Morphological and culinary profiles</p>
+          <h2>🌱 The 7 Registered Bean Varieties</h2>
+          <p>Real high-resolution photographs, computer vision metric ranges, and culinary profiles</p>
         </div>
 
-        <div className="beans-grid">
-          {VARIETIES.map((v) => (
-            <div key={v.name} className="bean-card glass-card-interactive">
-              <div className="bean-card-header">
-                <span className="bean-name">
-                  {v.emoji} {v.name}
-                </span>
-                <span className="bean-tag">{v.tag}</span>
-              </div>
-              <p className="bean-desc-text">{v.desc}</p>
-            </div>
-          ))}
-        </div>
+        <BeanVarietiesGrid />
       </section>
 
       {/* Feature Matrix Table */}

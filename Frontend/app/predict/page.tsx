@@ -1,7 +1,7 @@
 import PredictionForm from "@/components/PredictionForm";
 
 export const metadata = {
-  title: "Predict — BeanSense",
+  title: "Predict | BeanSense",
   description: "Enter 7 bean measurements to predict the dry bean variety.",
 };
 

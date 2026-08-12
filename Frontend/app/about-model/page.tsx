@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "About the Model — BeanSense",
+  title: "About the Model | BeanSense",
   description:
     "How the MLP classifier was built: algorithm comparison, feature selection, clustering, and hyperparameter tuning.",
 };
@@ -45,7 +45,7 @@ const PIPELINE_STEPS = [
     step: 7,
     emoji: "🚀",
     title: "Deployment Retraining",
-    desc: "Retrained clustering and MLP on the 7 selected features only (Notebook 10), reducing user input requirements from 16 to 7.",
+    desc: "Retrained clustering and MLP on the 7 selected features only, reducing user input requirements from 16 to 7.",
   },
 ];
 
@@ -217,7 +217,7 @@ export default function AboutModelPage() {
       <section>
         <div className="section-header">
           <h2>🏅 Evaluated ML Algorithms</h2>
-          <p>Model benchmarks performed during Notebook 6 exploration</p>
+          <p>Model benchmarks performed during initial model exploration</p>
         </div>
 
         <div className="glass-card table-card">

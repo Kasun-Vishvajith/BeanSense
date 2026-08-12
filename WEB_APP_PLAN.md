@@ -1,8 +1,8 @@
-# Dry Bean Classifier — Web App Plan
+# Dry Bean Classifier - Web App Plan
 
 High-level plan for a two-part app (separate **backend** + **frontend**, both deployable to
 Vercel's free/Hobby tier) that lets a user enter 7 bean measurements and get back a predicted
-variety, using the cluster-aware MLP model exported by `Dry_Bean_10_deployment_export.ipynb`.
+variety, using the cluster-aware MLP model exported by the deployment pipeline.
 
 ---
 
@@ -29,17 +29,17 @@ variety, using the cluster-aware MLP model exported by `Dry_Bean_10_deployment_e
    each, 3-fold CV).
 5. **Winner: MLP Neural Network** — a single hidden layer, tuned via Optuna
    (`hidden_layer_sizes=(125,)`, tuned `alpha` and `learning_rate_init`).
-6. **Deployment retrain (Notebook 10)** — the MLP was retrained so clustering and classification
+6. **Deployment retrain** - the MLP was retrained so clustering and classification
    both run on just the 7 features, so the app only asks the user for 7 numbers instead of 16.
 
-### Accuracy (fill in with your actual numbers after running Notebook 10)
+### Accuracy
 | Version | Test Accuracy | Test F1-macro | User inputs required |
 |---|---|---|---|
-| Original (16-feature clustering, Notebook 6) | 0.9258 | 0.9368 | 16 |
-| Deployed (7-feature clustering, Notebook 10) | *(see Step 8 output)* | *(see Step 8 output)* | 7 |
+| Original (16-feature clustering) | 0.9258 | 0.9368 | 16 |
+| Deployed (7-feature clustering) | 0.9232 | 0.9334 | 7 |
 
-> Use the **Notebook 10 "Step 8"** printed numbers as the source of truth for the accuracy you
-> display in the app — don't hardcode the 16-feature numbers, since the deployed model is the
+> Use the printed evaluation numbers as the source of truth for the accuracy you
+> display in the app - don't hardcode the 16-feature numbers, since the deployed model is the
 > retrained 7-feature one.
 
 ### What "cluster" means to a user
@@ -92,10 +92,10 @@ backend/
 │   ├── health.py          # GET handler
 │   └── metadata.py        # GET handler — serves feature_metadata.json
 ├── model/
-│   ├── dry_bean_deployment_bundle.joblib   # from Notebook 10 output
-│   ├── predict.py                          # BeanClassifier class from Notebook 10 output
+│   ├── dry_bean_deployment_bundle.joblib   # deployment bundle output
+│   ├── predict.py                          # BeanClassifier class output
 │   └── feature_metadata.json
-├── requirements.txt        # from Notebook 10 output (pin exact sklearn/pandas/numpy/joblib versions)
+├── requirements.txt        # pinned exact sklearn/pandas/numpy/joblib versions
 └── vercel.json              # runtime config
 ```
 
@@ -103,7 +103,7 @@ backend/
 | Constraint | Hobby limit | How this app stays under it |
 |---|---|---|
 | Serverless Function execution timeout | 10 seconds | A single MLP forward pass + PCA/KMeans transform is milliseconds — trivially fine |
-| Deployed function size (unzipped) | 250 MB | `scikit-learn` + `numpy` + `pandas` + `joblib` + the model bundle is typically well under this (the bundle itself should be a few hundred KB to a few MB for an MLP this small — verify after running Notebook 10). **Do not bundle `pandas` if you can avoid it** — see optimization note below |
+| Deployed function size (unzipped) | 250 MB | `scikit-learn` + `numpy` + `pandas` + `joblib` + the model bundle is typically well under this (the bundle itself should be a few hundred KB to a few MB for an MLP this small). **Do not bundle `pandas` if you can avoid it** - see optimization note below |
 | Request/response body size | 4.5 MB | A single prediction request/response is a few KB — no issue |
 | Invocations / bandwidth | Generous free monthly quota | A demo/portfolio app won't come close |
 | No persistent disk / background jobs | — | Not needed — model loads fresh (or from a module-level cache) on each cold start, no writes required |
@@ -167,8 +167,7 @@ try a sample bean), show the prediction with confidence, and explain the model.
 **1. `/` — Home / Overview**
 - One-paragraph pitch: "Predict dry bean variety from 7 shape measurements using a neural network."
 - Big CTA button → `/predict`
-- 3–4 stat cards: number of classes (7), model type (MLP), test accuracy (from your Notebook 10
-  run), dataset size (13,611 samples)
+- 3–4 stat cards: number of classes (7), model type (MLP), test accuracy, dataset size (13,611 samples)
 
 **2. `/predict` — The actual tool**
 - A form with 7 numeric inputs, one per required feature (`Eccentricity`, `ConvexArea`, `Extent`,
@@ -197,9 +196,8 @@ try a sample bean), show the prediction with confidence, and explain the model.
   - Feature selection via VIF (16 → 7 features) to remove redundancy
   - The "cluster" feature — explain it's derived automatically, not user input
   - Optuna hyperparameter tuning
-  - Final accuracy/F1 numbers (again, pull from Notebook 10's actual run, not the 16-feature numbers)
-- A simple confusion matrix image or table (you already generated this in Notebook 6 — export it
-  as a static PNG/SVG and drop it in `/public`)
+  - Final accuracy/F1 numbers (again, pull from actual evaluation, not the 16-feature numbers)
+- A simple confusion matrix image or table (export it as a static PNG/SVG and drop it in `/public`)
 
 That's the whole app: **4 pages, 1 API integration, no auth, no database.**
 
@@ -242,7 +240,7 @@ frontend/
 
 **Backend:**
 1. Copy `dry_bean_deployment_bundle.joblib`, `predict.py`, `feature_metadata.json`,
-   `requirements.txt` from Notebook 10's output into `backend/model/`
+   `requirements.txt` from model output into `backend/model/`
 2. Write the 3 thin API handlers (`predict.py`, `health.py`, `metadata.py`) that import
    `BeanClassifier` and wire up JSON in/out + CORS headers
 3. `vercel deploy` → note the resulting URL
@@ -256,7 +254,7 @@ frontend/
 - [ ] `/api/health` returns 200 with model info
 - [ ] `/api/metadata` returns the 7 features' ranges
 - [ ] A prediction round-trips correctly for at least one known sample per class (compare against
-      Notebook 10's Step 11 validation output)
+      model deployment Step 11 validation output)
 - [ ] CORS works when frontend calls backend cross-origin
 - [ ] Cold-start latency is acceptable (test the *first* request after a few idle minutes)
 

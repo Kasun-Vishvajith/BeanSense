@@ -1,45 +1,48 @@
-# Dry Bean Classifier - Deployment Bundle (7-Feature Version)
+# ⚙️ BeanSense Backend - FastAPI REST API & Model Service
 
-Cluster-aware MLP Neural Network for classifying dry bean variety from **7** morphological
-measurements. The cluster (0/1/2) is derived automatically from these same 7 values - the
-user never provides it.
+FastAPI REST API serving the cluster-aware Multi-Layer Perceptron (MLP) Dry Bean classifier and OpenCV image processing pipeline.
 
-## Files
-- `dry_bean_deployment_bundle.joblib` - all fitted objects (cluster scaler, PCA, KMeans, MLP scaler, MLP model)
-- `predict.py` - import `BeanClassifier` from this, point it at the .joblib file, call `.predict(...)`
-- `feature_metadata.json` - min/max/mean/std per input feature, for building form validation/defaults
-- `requirements.txt` - exact package versions used when this bundle was created
+---
 
-## How the pipeline works
-1. Backend collects **7 raw measurements** from the user (see `feature_metadata.json` for names/ranges).
-2. `predict.py` scales those 7 values and runs them through PCA + KMeans internally to derive a `cluster` (0, 1, or 2).
-   The user never provides this - it's 100% automatic.
-3. The 7 features + the one-hot encoded cluster are scaled again (MLP's own scaler) and fed to the MLP.
-4. You get back `predicted_class`, `cluster`, and per-class `probabilities`.
+## 📁 Package Structure
 
-## Quick start
+- `api/index.py` - FastAPI entrypoint containing REST API handlers (`/api/predict`, `/api/extract-image`, `/api/predict-batch-images`, `/api/predict-batch-csv`, `/api/health`, `/api/metadata`).
+- `model/dry_bean_deployment_bundle.joblib` - Serialized model bundle containing fitted scalers, PCA transformer, K-Means clusterer, and MLP classifier.
+- `model/predict.py` - `BeanClassifier` wrapper class that calculates 16 morphological features, derives K-Means clusters, and performs MLP inference.
+- `model/image_processor.py` - OpenCV contour analysis module extracting raw pixel measurements (Area, Perimeter, MajorAxisLength, MinorAxisLength, ConvexArea, BoundingBoxArea) from bean photos.
+- `model/feature_metadata.json` - Feature range statistics (min, max, mean, std) used for soft range validation.
+- `requirements.txt` - Python dependencies (`fastapi`, `uvicorn`, `scikit-learn`, `opencv-python-headless`, `numpy`, `pandas`, `joblib`).
 
-```python
-from predict import BeanClassifier
+---
 
-clf = BeanClassifier("dry_bean_deployment_bundle.joblib")
+## 🔌 API Endpoints
 
-result = clf.predict({
-    "Eccentricity": 0.549812, "ConvexArea": 28715, "Extent": 0.763923,
-    "Solidity": 0.988856, "roundness": 0.958027, "ShapeFactor1": 0.007332,
-    "ShapeFactor4": 0.998724,
-})
-print(result)
+### 1. `POST /api/predict`
+Accepts 6 basic raw measurements or 7 shape factors as JSON. Derives cluster ID internally and returns predicted class and probabilities.
+
+### 2. `POST /api/extract-image`
+Accepts single uploaded image file (`multipart/form-data`). Extracts 6 raw measurements via OpenCV contour analysis and predicts variety.
+
+### 3. `POST /api/predict-batch-images`
+Accepts multiple image files. Extracts all 16 morphological features & cluster IDs for each image, returning a downloadable CSV report.
+
+### 4. `POST /api/predict-batch-csv`
+Accepts a CSV dataset file and column mapping JSON. Performs predictions for each row and returns an enriched downloadable CSV file.
+
+### 5. `GET /api/health`
+Liveness check returning model status, sklearn version, required feature list, and class names.
+
+### 6. `GET /api/metadata`
+Returns `feature_metadata.json` for frontend input validation and range hints.
+
+---
+
+## 🏃 Running the Backend Locally
+
+```cmd
+cd Backend
+call venv\Scripts\activate.bat
+python -m uvicorn api.index:app --reload --host 127.0.0.1 --port 8000
 ```
-
-## Raw input features required (7, in any dict order)
-['Eccentricity', 'ConvexArea', 'Extent', 'Solidity', 'roundness', 'ShapeFactor1', 'ShapeFactor4']
-
-## Classes
-['BARBUNYA', 'BOMBAY', 'CALI', 'DERMASON', 'HOROZ', 'SEKER', 'SIRA']
-
-## Model
-MLP Neural Network, retrained on the 7-feature + 7-feature-derived-cluster basis, using the
-same tuned hyperparameters Optuna found in Notebook 6: {'alpha': 0.00246400357435213, 'learning_rate_init': 0.0007714847655185247, 'hidden_layer_sizes': (125,)}
-Test set: Accuracy={acc:.4f}, F1-macro={f1m:.4f}
-(For reference, the original 16-feature version scored Accuracy=0.9258, F1-macro=0.9368.)
+- **API Docs (Swagger UI)**: `http://localhost:8000/docs`
+- **ReDoc**: `http://localhost:8000/redoc`

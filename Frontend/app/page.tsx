@@ -52,7 +52,7 @@ export default function Home() {
             icon="🎯"
             label="Test Accuracy"
             value="92.32%"
-            description="Deployed 7-feature cluster-aware model (Notebook 10 evaluation)"
+            description="Deployed 7-feature cluster-aware model evaluation"
             color="amber"
           />
           <StatCard
@@ -104,6 +104,56 @@ export default function Home() {
               Receive the predicted variety along with per-class Softmax probability distributions.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* 7 Bean Varieties Showcase */}
+      <section style={{ marginTop: "3.5rem" }}>
+        <div className="section-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+          <div>
+            <h2>🌱 Registered Bean Varieties</h2>
+            <p>Real high-resolution photographs & morphological profiles</p>
+          </div>
+          <Link href="/about-beans" style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--primary)" }}>
+            Explore Full Variety Specs →
+          </Link>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "1rem" }}>
+          {[
+            { name: "BARBUNYA", img: "/beans/barbunya.png", tag: "Large Speckled" },
+            { name: "BOMBAY", img: "/beans/bombay.png", tag: "Extra Large" },
+            { name: "CALI", img: "/beans/cali.png", tag: "Large White" },
+            { name: "DERMASON", img: "/beans/dermason.png", tag: "Small Round" },
+            { name: "HOROZ", img: "/beans/horoz.png", tag: "Medium Curved" },
+            { name: "SEKER", img: "/beans/seker.png", tag: "Small Spherical" },
+            { name: "SIRA", img: "/beans/sira.png", tag: "Medium Versatile" },
+          ].map((b) => (
+            <Link
+              key={b.name}
+              href="/about-beans"
+              className="glass-card-interactive"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                padding: "1rem 0.75rem",
+                textAlign: "center",
+                textDecoration: "none",
+                borderRadius: "12px",
+                border: "2px solid var(--gray-200)",
+                background: "var(--bg-white)"
+              }}
+            >
+              <img
+                src={b.img}
+                alt={b.name}
+                style={{ width: "80px", height: "80px", borderRadius: "50%", objectFit: "cover", marginBottom: "0.75rem", border: "2px solid var(--gray-200)" }}
+              />
+              <span style={{ fontWeight: 800, fontSize: "0.85rem", color: "var(--fg)" }}>{b.name}</span>
+              <span style={{ fontSize: "0.72rem", color: "var(--gray-500)", marginTop: "0.2rem" }}>{b.tag}</span>
+            </Link>
+          ))}
         </div>
       </section>
     </div>

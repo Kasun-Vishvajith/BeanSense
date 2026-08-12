@@ -1,5 +1,15 @@
 import { PredictResponse, BEAN_DESCRIPTIONS } from "@/lib/api";
 
+const BEAN_IMAGES: Record<string, string> = {
+  BARBUNYA: "/beans/barbunya.png",
+  BOMBAY: "/beans/bombay.png",
+  CALI: "/beans/cali.png",
+  DERMASON: "/beans/dermason.png",
+  HOROZ: "/beans/horoz.png",
+  SEKER: "/beans/seker.png",
+  SIRA: "/beans/sira.png",
+};
+
 interface PredictionResultProps {
   result: PredictResponse;
 }
@@ -11,12 +21,31 @@ export default function PredictionResult({ result }: PredictionResultProps) {
 
   const topProb = sortedProbs[0]?.[1] ?? 0;
   const topPercentage = (topProb * 100).toFixed(1);
+  const beanImagePath = BEAN_IMAGES[result.predicted_class];
 
   return (
     <div className="result-dashboard">
       {/* Hero Prediction Result */}
       <div className="result-hero">
         <div className="result-tag">Predicted Variety</div>
+        
+        {beanImagePath && (
+          <div style={{ margin: "0.5rem 0 1rem 0", display: "flex", justifyContent: "center" }}>
+            <img
+              src={beanImagePath}
+              alt={result.predicted_class}
+              style={{
+                width: "130px",
+                height: "130px",
+                borderRadius: "16px",
+                objectFit: "cover",
+                border: "4px solid var(--bg-white)",
+                boxShadow: "0 6px 16px rgba(0,0,0,0.12)"
+              }}
+            />
+          </div>
+        )}
+
         <div className="predicted-variety">{result.predicted_class}</div>
         <div className="confidence-badge">
           <span>🎯</span>
@@ -135,9 +164,26 @@ export default function PredictionResult({ result }: PredictionResultProps) {
 
       {/* Warnings Callout */}
       {result.warnings && result.warnings.length > 0 && (
-        <div className="warning-callout" style={{ marginTop: "0.5rem" }}>
-          <strong>⚠️ Input Warnings</strong>
-          <ul style={{ paddingLeft: "1.25rem", marginTop: "0.4rem" }}>
+        <div
+          className="warning-callout"
+          style={{
+            marginTop: "1rem",
+            padding: "1.25rem 1.5rem",
+            borderRadius: "12px",
+            background: "#fff1f2",
+            border: "1px solid #ffe4e6",
+            borderLeft: "6px solid #e11d48",
+            boxShadow: "0 4px 12px rgba(225, 29, 72, 0.08)"
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#9f1239", fontSize: "1.05rem", fontWeight: 700 }}>
+            <span>⚠️</span>
+            <span>Out-of-Range Parameter Warning</span>
+          </div>
+          <p style={{ margin: "0.4rem 0 0.6rem 0", color: "#be123c", fontSize: "0.9rem", fontWeight: 600 }}>
+            The following input parameter value(s) fall outside the trained model parameter values. Prediction result may be wrong or misleading:
+          </p>
+          <ul style={{ paddingLeft: "1.25rem", margin: 0, color: "#881337", fontSize: "0.88rem", lineHeight: "1.5" }}>
             {result.warnings.map((w, i) => (
               <li key={i}>{w}</li>
             ))}
@@ -147,3 +193,4 @@ export default function PredictionResult({ result }: PredictionResultProps) {
     </div>
   );
 }
+

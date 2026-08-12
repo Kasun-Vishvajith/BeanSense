@@ -154,6 +154,39 @@ export async function downloadBatchCSVFromData(
 
 // ── Feature display helpers ──────────────────────────────────────────────
 
+export interface ValidationWarning {
+  type: "negative" | "out_of_range";
+  message: string;
+}
+
+export function validateFeatureValue(
+  featureKey: string,
+  rawVal: string | number,
+  metadata?: FeatureMetadataMap | null
+): ValidationWarning | null {
+  const val = typeof rawVal === "number" ? rawVal : parseFloat(rawVal);
+  if (isNaN(val)) return null;
+
+  if (val < 0) {
+    return {
+      type: "negative",
+      message: `Negative value (${val}) is outside trained model parameter values. Result may be wrong or misleading.`
+    };
+  }
+
+  const meta = metadata?.[featureKey];
+  if (meta) {
+    if (val < meta.min || val > meta.max) {
+      return {
+        type: "out_of_range",
+        message: `Value (${val}) is outside trained range [${meta.min.toFixed(0)} to ${meta.max.toFixed(0)}]. Result may be wrong or misleading.`
+      };
+    }
+  }
+
+  return null;
+}
+
 export const RAW_FEATURE_LABELS: Record<string, { label: string; unit: string; desc: string }> = {
   Area: { label: "Area", unit: "px²", desc: "Total pixel count of the bean area" },
   Perimeter: { label: "Perimeter", unit: "px", desc: "Length of the bean boundary contour" },
@@ -183,7 +216,7 @@ export const FEATURE_LABELS: Record<string, string> = {
 /** Short description per bean class (for result display). */
 export const BEAN_DESCRIPTIONS: Record<string, string> = {
   BARBUNYA: "A large, kidney-shaped bean with a speckled red-brown appearance.",
-  BOMBAY: "The largest variety — round, plump, and cream-colored.",
+  BOMBAY: "The largest variety: round, plump, and cream-colored.",
   CALI: "A large, elongated white bean with a smooth surface.",
   DERMASON: "A small, round white bean commonly used in Turkish cuisine.",
   HOROZ: "A medium-sized, elongated bean with a curved shape.",
@@ -192,7 +225,7 @@ export const BEAN_DESCRIPTIONS: Record<string, string> = {
 };
 
 /**
- * Sample beans — representative 6 basic raw measurements for each variety.
+ * Sample beans: representative 6 basic raw measurements for each variety.
  */
 export const SAMPLE_BEANS: Record<string, PredictRequest> = {
   SEKER: {

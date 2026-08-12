@@ -10,7 +10,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "BeanSense — AI Dry Bean Variety Classifier",
+  title: "BeanSense | AI Dry Bean Variety Classifier",
   description:
     "Predict dry bean variety from 7 shape measurements using a cluster-aware MLP neural network trained on the UCI Dry Bean Dataset.",
   keywords: [
